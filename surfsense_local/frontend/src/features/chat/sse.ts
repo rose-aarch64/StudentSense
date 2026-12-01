@@ -7,7 +7,13 @@ import type {
 
 export type UiAction =
   | { action: "open_document"; document_id: number }
-  | { action: "select_sources"; all: boolean; document_ids: number[] }
+  | {
+      action: "select_sources"
+      all: boolean
+      // Only when the model adds to the ticks instead of replacing them.
+      add?: boolean
+      document_ids: number[]
+    }
 
 export type Citation = {
   source_id: number

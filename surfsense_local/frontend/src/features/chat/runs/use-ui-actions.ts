@@ -7,7 +7,7 @@ import { onRunFrame } from "./run-store"
 
 type UiActionHandlers = {
   open: (documentId: number) => void
-  select: (all: boolean, documentIds: number[]) => void
+  select: (all: boolean, documentIds: number[], add: boolean) => void
 }
 
 /**
@@ -21,7 +21,7 @@ export function useUiActions(
 ): void {
   const handle = useStableCallback((action: UiAction) => {
     if (action.action === "open_document") handlers.open(action.document_id)
-    else handlers.select(action.all, action.document_ids)
+    else handlers.select(action.all, action.document_ids, action.add === true)
   })
   const actedOn = useRef(new Map<number, { run: string; seq: number }>())
 

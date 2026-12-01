@@ -130,7 +130,26 @@ describe("useUiActions", () => {
     })
     await settle()
 
-    expect(handlers.select).toHaveBeenCalledWith(false, [2, 3])
+    expect(handlers.select).toHaveBeenCalledWith(false, [2, 3], false)
+    await stream.drop()
+  })
+
+  it("tells the page to add when the model adds", async () => {
+    const handlers = { open: vi.fn(), select: vi.fn() }
+    renderHook(() => useUiActions(THREAD, handlers))
+    const stream = run()
+
+    stream.send(1, {
+      type: "ui-action",
+      run: "run-a",
+      action: "select_sources",
+      all: false,
+      add: true,
+      document_ids: [7],
+    })
+    await settle()
+
+    expect(handlers.select).toHaveBeenCalledWith(false, [7], true)
     await stream.drop()
   })
 })

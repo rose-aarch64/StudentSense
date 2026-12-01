@@ -77,10 +77,20 @@ export function useSourceScope(
   const toggleAllIncluded = useStableCallback(() =>
     setMarks(everySource(derived.ticks.get(TOP_TICK) !== "checked"))
   )
-  // The agent's choice: every source, or only these.
+  // The agent's choice: every source, only these, or these added to the ticks.
   const selectDocuments = useStableCallback(
-    (all: boolean, documentIds: number[]) =>
-      setMarks(all ? everySource(true) : onlyDocuments(documentIds))
+    (all: boolean, documentIds: number[], add = false) => {
+      if (all) setMarks(everySource(true))
+      else if (add)
+        setMarks((current) =>
+          documentIds.reduce(
+            (marks, id) =>
+              markIncluded(marks, index, { kind: "document", id }, true),
+            current
+          )
+        )
+      else setMarks(onlyDocuments(documentIds))
+    }
   )
 
   return {
