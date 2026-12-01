@@ -84,6 +84,9 @@ async def test_it_offers_its_tools_with_flat_schemas(tools: ToolEndpoint) -> Non
     listed = {tool["name"]: tool["inputSchema"] for tool in reply["result"]["tools"]}
     assert list(listed) == [
         "search_sources",
+        "find_sources",
+        "select_sources",
+        "open_document",
         "create_artifact",
         "render_document",
         "save_page",
@@ -171,6 +174,9 @@ async def test_a_model_that_reads_images_is_also_offered_source_pages(
     listed = {tool["name"]: tool["inputSchema"] for tool in reply["result"]["tools"]}
     assert list(listed) == [
         "search_sources",
+        "find_sources",
+        "select_sources",
+        "open_document",
         "create_artifact",
         "render_document",
         "save_page",

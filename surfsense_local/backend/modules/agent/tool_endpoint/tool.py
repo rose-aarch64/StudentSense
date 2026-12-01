@@ -28,6 +28,8 @@ class ToolResult:
 
     text: str
     images: tuple[InlineImage, ...] = ()
+    # What the page is told to do, sent to the thread's run once the call commits.
+    actions: tuple[dict[str, Any], ...] = ()
 
 
 @dataclass(frozen=True)

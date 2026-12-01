@@ -28,6 +28,8 @@ class ToolEndpoint:
     client: AsyncClient
     launch_key: str
     sessions: sessionmaker[Session]
+    # The app itself, for a test that watches what a call sends to a run.
+    app: Any = None
     _default_threads: dict[int, int] = field(default_factory=dict)
 
     async def workspace(self) -> int:
@@ -153,5 +155,5 @@ async def endpoint_over(engine: Engine) -> AsyncIterator[ToolEndpoint]:
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         yield ToolEndpoint(
-            client, app.state.agent_launch_key, app.state.session_factory
+            client, app.state.agent_launch_key, app.state.session_factory, app
         )

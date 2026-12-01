@@ -82,9 +82,11 @@ function panel(handlers: {
   onCitation?: (chunkId: number) => void
   dictation?: Dictation
   threadId?: number
+  workspaceName?: string
 }) {
   const threadId = handlers.threadId ?? THREAD.id
   const props: ComponentProps<typeof ThreadPanel> = {
+    workspaceName: handlers.workspaceName,
     live: {
       threadId,
       persistedMessages: HISTORY,
@@ -143,6 +145,11 @@ afterEach(() => {
 })
 
 describe("thread panel", () => {
+  it("names the open workspace in the header", async () => {
+    render(panel({ onRetry: () => undefined, workspaceName: "Biology 101" }))
+    expect(await screen.findByText("Biology 101")).toBeTruthy()
+  })
+
   it("re-renders no reply for new handlers, and calls the newest", async () => {
     const first = vi.fn()
     const { rerender } = render(panel({ onRetry: first }))

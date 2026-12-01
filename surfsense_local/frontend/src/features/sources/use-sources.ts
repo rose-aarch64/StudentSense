@@ -709,6 +709,7 @@ export function useSources(workspaceId: number) {
     setDocumentIncluded: scope.setDocumentIncluded,
     setFolderIncluded: scope.setFolderIncluded,
     toggleAllIncluded: scope.toggleAllIncluded,
+    selectDocuments: scope.selectDocuments,
     upload,
     uploadEntries,
   }

@@ -28,6 +28,15 @@ export function everySource(all: boolean): ScopeMarks {
   return { all, folders: new Map(), documents: new Map() }
 }
 
+/** Only these documents ticked, whatever was ticked before. */
+export function onlyDocuments(ids: readonly number[]): ScopeMarks {
+  return {
+    all: false,
+    folders: new Map(),
+    documents: new Map(ids.map((id) => [id, true])),
+  }
+}
+
 function folderMarked(marks: ScopeMarks, index: SourceIndex, key: FolderKey) {
   for (const folder of chainOf(index, key)) {
     const mark = marks.folders.get(folder)

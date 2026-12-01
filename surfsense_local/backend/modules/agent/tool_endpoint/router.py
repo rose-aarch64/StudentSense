@@ -7,11 +7,13 @@ from fastapi.responses import JSONResponse
 
 from api.dependencies import SessionDep, transact
 from modules.agent.launch_key import require_launch_key
+from modules.agent.tool_endpoint import ui_action
 from modules.agent.tool_endpoint.allowed_callers import refuse_web_pages
 from modules.agent.tool_endpoint.messages import answer
 from modules.agent.tool_endpoint.protocol_version import refuse_unknown_protocol
 from modules.agent.tool_endpoint.registration import OPENCODE
 from modules.agent.tool_endpoint.turn_scope import TurnScope, thread_turn_scope
+from modules.chat.runs.dependencies import ChatRunsDep
 from modules.workspaces.dependencies import WorkspaceDep
 
 router = APIRouter(
@@ -34,6 +36,7 @@ async def answer_tools(
     thread_id: int,
     message: Annotated[dict[str, Any], Body()],
     session: SessionDep,
+    chat_runs: ChatRunsDep,
     engine: str | None = None,
 ) -> Response:
     """One JSON-RPC message in, its reply out; the thread's sources scope every tool.
@@ -46,7 +49,13 @@ async def answer_tools(
         return await transact(session, thread_turn_scope, workspace.id, thread_id)
 
     asks_for = thread_id if engine == OPENCODE else None
-    reply = await answer(message, session, scope, asks_for)
+    reply = await answer(
+        message,
+        session,
+        scope,
+        asks_for,
+        lambda actions: ui_action.publish(chat_runs.get(thread_id), actions),
+    )
     if reply is None:
         return Response(status_code=status.HTTP_202_ACCEPTED)
     return JSONResponse(reply)

@@ -5,6 +5,7 @@ import {
   everySource,
   isDocumentIncluded,
   markIncluded,
+  onlyDocuments,
   scopeOf,
   ticksOf,
 } from "./scope-state"
@@ -145,5 +146,19 @@ describe("source scope ticks", () => {
 
     expect(whole.documents.size).toBe(0)
     expect(scopeOf(whole, index).document_ids).toEqual([])
+  })
+
+  it("onlyDocuments includes exactly the listed documents", () => {
+    const marks = onlyDocuments([10, 20])
+
+    expect(isDocumentIncluded(marks, index, 10)).toBe(true)
+    expect(isDocumentIncluded(marks, index, 20)).toBe(true)
+    expect(isDocumentIncluded(marks, index, 30)).toBe(false)
+  })
+
+  it("onlyDocuments with no ids ticks nothing", () => {
+    const marks = onlyDocuments([])
+
+    expect(isDocumentIncluded(marks, index, 10)).toBe(false)
   })
 })

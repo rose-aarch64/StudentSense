@@ -3036,3 +3036,132 @@ describe("resizable columns", () => {
     expect(sidebarWidth()).toBe("300px")
   })
 })
+
+describe("the Today page", () => {
+  const biology = { ...workspace, id: 2, name: "Biology 101" }
+  const labNotes = {
+    id: 42,
+    title: "Lab notes.pdf",
+    document_type: "FILE",
+    mime_type: "application/pdf",
+    status: "pending",
+    error_message: null,
+    created_at: "2026-09-05T00:00:00Z",
+    updated_at: "2026-09-05T00:00:00Z",
+  }
+  const opensLabNotes = {
+    text: "Opening it.",
+    actions: [
+      {
+        action: "open_document",
+        workspace_id: 2,
+        workspace_name: "Biology 101",
+        document_ids: [42],
+        all: false,
+        title: "Lab notes.pdf",
+      },
+    ],
+  }
+
+  function renderTwoWorkspaces(holdAsk?: Promise<void>) {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const path = String(input)
+        if (path === "/llm/providers") {
+          return Response.json([
+            { name: "llamacpp", healthy: true, can_download: true },
+          ])
+        }
+        if (path.startsWith("/workspaces/2/documents?")) {
+          return Response.json([labNotes])
+        }
+        if (path.startsWith("/workspaces/1/documents?")) return Response.json([])
+        if (path.endsWith("/chat/threads")) return Response.json([])
+        if (path.startsWith("/today/day")) {
+          return Response.json({ text: "Overdue: Lab report" })
+        }
+        if (path === "/today/ask") {
+          await holdAsk
+          return Response.json(opensLabNotes)
+        }
+        if (path === "/workspaces/2/documents/42/original") {
+          return new Response(new Uint8Array([37, 80, 68, 70, 45, 49, 46, 55]))
+        }
+        return Response.json({ detail: "not found" }, { status: 404 })
+      })
+    )
+    render(
+      <TooltipProvider>
+        <DashboardPage
+          initialProviderAvailable={true}
+          selection={{
+            model_type: "text_gen",
+            provider: "llamacpp",
+            connection_id: null,
+            name: "llama3.2:1b",
+            updated_at: "2026-09-05T00:00:00Z",
+          }}
+          initialWorkspaces={[workspace, biology]}
+          onModelSelected={vi.fn()}
+        />
+      </TooltipProvider>
+    )
+  }
+
+  it("opens in place of the workspace and returns on Back", async () => {
+    const user = userEvent.setup()
+    renderTwoWorkspaces()
+
+    await user.click(await screen.findByRole("button", { name: "Today" }))
+    expect(await screen.findByText("Overdue: Lab report")).toBeTruthy()
+    expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull()
+
+    await user.click(screen.getByRole("button", { name: "Back" }))
+
+    expect(
+      await screen.findByRole("region", { name: "Conversation" })
+    ).toBeTruthy()
+  })
+
+  it("leaves the person where they are when a reply lands after they went back", async () => {
+    let release!: () => void
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const user = userEvent.setup()
+    renderTwoWorkspaces(held)
+
+    await user.click(await screen.findByRole("button", { name: "Today" }))
+    await user.type(
+      await screen.findByRole("textbox", { name: "Ask about today" }),
+      "open my lab notes{Enter}"
+    )
+    await user.click(screen.getByRole("button", { name: "Back" }))
+    await screen.findByRole("region", { name: "Conversation" })
+    await act(async () => {
+      release()
+      await held
+    })
+
+    expect(screen.getByRole("region", { name: "Conversation" })).toBeTruthy()
+    expect(screen.queryByRole("complementary", { name: "Source preview" })).toBeNull()
+    expect(readSourcePreview(2)).toBeNull()
+  })
+
+  it("takes a reply that opens a source in another workspace there, with its preview open", async () => {
+    const user = userEvent.setup()
+    renderTwoWorkspaces()
+
+    await user.click(await screen.findByRole("button", { name: "Today" }))
+    await user.type(
+      await screen.findByRole("textbox", { name: "Ask about today" }),
+      "open my lab notes{Enter}"
+    )
+
+    expect(
+      await screen.findByRole("complementary", { name: "Source preview" })
+    ).toBeTruthy()
+    expect(readSourcePreview(2)).toBe(42)
+  })
+})

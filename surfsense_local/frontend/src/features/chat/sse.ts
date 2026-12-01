@@ -5,6 +5,10 @@ import type {
   UnavailablePlugin,
 } from "@/features/agent/api"
 
+export type UiAction =
+  | { action: "open_document"; document_id: number }
+  | { action: "select_sources"; all: boolean; document_ids: number[] }
+
 export type Citation = {
   source_id: number
   chunk_id: number
@@ -43,6 +47,10 @@ export type ChatStreamEvent =
   | { type: "agent-scope"; scope: TurnSources }
   // Connected plugins the turn goes on without.
   | { type: "agent-plugins-unavailable"; plugins: UnavailablePlugin[] }
+  // The agent asks the page to do what a click would: open a source's preview,
+  // or set which sources are ticked.
+  // `run` names the reply, whose frame numbers start again with the next one.
+  | ({ type: "ui-action"; run: string } & UiAction)
   // Where the plan answering stands after a reply: past its limit on extra
   // usage, or not, until `resets_at` (Unix seconds).
   | { type: "plan-extra-usage"; using: boolean; resets_at: number | null }

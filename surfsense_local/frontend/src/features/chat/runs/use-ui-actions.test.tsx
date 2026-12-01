@@ -1,0 +1,136 @@
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { cleanup, renderHook } from "@testing-library/react"
+
+import { parseNumberedSseStream } from "../sse"
+import { beginRun, pump, resetChatRuns } from "./run-store"
+import { useUiActions } from "./use-ui-actions"
+
+const THREAD = 7
+
+/** A run whose stream the test writes by hand, so it can repeat a frame number. */
+function run(threadId = THREAD) {
+  let controller!: ReadableStreamDefaultController<Uint8Array>
+  const stream = new ReadableStream<Uint8Array>({
+    start: (opened) => {
+      controller = opened
+    },
+  })
+  beginRun(threadId, { workspaceId: 1 })
+  const pumping = pump(threadId, parseNumberedSseStream(stream))
+  return {
+    send(seq: number, event: object) {
+      controller.enqueue(
+        new TextEncoder().encode(
+          `id: ${seq}\ndata: ${JSON.stringify(event)}\n\n`
+        )
+      )
+    },
+    // The stream drops: no `done` frame, as on a network error or a sleep.
+    async drop() {
+      controller.close()
+      await pumping
+    },
+  }
+}
+
+const open = (token = "run-a") => ({
+  type: "ui-action",
+  run: token,
+  action: "open_document",
+  document_id: 5,
+})
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
+
+afterEach(() => {
+  cleanup()
+  resetChatRuns()
+})
+
+describe("useUiActions", () => {
+  it("opens a document the model asked for, in the open thread", async () => {
+    const handlers = { open: vi.fn(), select: vi.fn() }
+    renderHook(() => useUiActions(THREAD, handlers))
+    const stream = run()
+
+    stream.send(1, open())
+    await settle()
+
+    expect(handlers.open).toHaveBeenCalledWith(5)
+    await stream.drop()
+  })
+
+  it("ignores another thread's frames", async () => {
+    const handlers = { open: vi.fn(), select: vi.fn() }
+    renderHook(() => useUiActions(8, handlers))
+    const stream = run()
+
+    stream.send(1, open())
+    await settle()
+
+    expect(handlers.open).not.toHaveBeenCalled()
+    await stream.drop()
+  })
+
+  it("acts once on a frame number it has already seen", async () => {
+    const handlers = { open: vi.fn(), select: vi.fn() }
+    renderHook(() => useUiActions(THREAD, handlers))
+    const stream = run()
+
+    stream.send(1, open())
+    stream.send(1, open())
+    await settle()
+
+    expect(handlers.open).toHaveBeenCalledTimes(1)
+    await stream.drop()
+  })
+
+  it("does not repeat a frame when a dropped stream is followed again from the start", async () => {
+    const handlers = { open: vi.fn(), select: vi.fn() }
+    renderHook(() => useUiActions(THREAD, handlers))
+    const first = run()
+    first.send(1, open("run-a"))
+    await settle()
+    await first.drop()
+
+    const replay = run()
+    replay.send(1, open("run-a"))
+    await settle()
+
+    expect(handlers.open).toHaveBeenCalledTimes(1)
+    await replay.drop()
+  })
+
+  it("acts on the first frame of the next run, whose numbers start again", async () => {
+    const handlers = { open: vi.fn(), select: vi.fn() }
+    renderHook(() => useUiActions(THREAD, handlers))
+    const first = run()
+    first.send(1, open("run-a"))
+    await settle()
+    await first.drop()
+
+    const next = run()
+    next.send(1, open("run-b"))
+    await settle()
+
+    expect(handlers.open).toHaveBeenCalledTimes(2)
+    await next.drop()
+  })
+
+  it("passes the ticks the model chose", async () => {
+    const handlers = { open: vi.fn(), select: vi.fn() }
+    renderHook(() => useUiActions(THREAD, handlers))
+    const stream = run()
+
+    stream.send(1, {
+      type: "ui-action",
+      run: "run-a",
+      action: "select_sources",
+      all: false,
+      document_ids: [2, 3],
+    })
+    await settle()
+
+    expect(handlers.select).toHaveBeenCalledWith(false, [2, 3])
+    await stream.drop()
+  })
+})

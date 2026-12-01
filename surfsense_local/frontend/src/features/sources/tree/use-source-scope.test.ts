@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { act, renderHook } from "@testing-library/react"
 
 import type { WorkspaceDocument } from "../api"
+import { readRememberedTicks } from "./remembered-ticks"
 import { indexSources } from "./source-index"
 import { useSourceScope } from "./use-source-scope"
 
@@ -66,6 +67,23 @@ describe("useSourceScope", () => {
 
     rerender({ workspaceId: 1 })
     expect(result.current.includedDocumentIds).toEqual([10])
+  })
+
+  it("selectDocuments replaces the ticks, and they are remembered", () => {
+    const { result } = scopeFor(1)
+
+    act(() => result.current.selectDocuments(false, [20]))
+
+    expect(result.current.includedDocumentIds).toEqual([20])
+    expect(readRememberedTicks(1).documents.get(20)).toBe(true)
+  })
+
+  it("selectDocuments with all ticks every source", () => {
+    const { result } = scopeFor(1)
+
+    act(() => result.current.selectDocuments(true, []))
+
+    expect(result.current.includedDocumentIds).toEqual([10, 20])
   })
 
   it("starts with none ticked when the saved ticks are unreadable", () => {

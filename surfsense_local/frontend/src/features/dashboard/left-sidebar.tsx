@@ -14,7 +14,6 @@ import { ChatsDialog } from "@/features/chat/chats-dialog"
 import type { ChatThread } from "@/features/chat/api"
 import type { RunState } from "@/features/chat/runs/run-store"
 import { useStartupReveal } from "@/features/startup/use-startup-reveal"
-import { TodayDialog } from "@/features/today/today-dialog"
 import { TodoDialog } from "@/features/todos/todo-dialog"
 import { intl } from "@/i18n/intl"
 import { cn } from "@/lib/utils"
@@ -147,6 +146,7 @@ export const LeftSidebar = memo(function LeftSidebar({
   onRenameThread,
   onDeleteThread,
   onTitleAnimationComplete,
+  onOpenToday,
   runStates = NO_RUNS,
   unreadThreadIds = NO_UNREAD,
   actions = NO_ACTIONS,
@@ -166,6 +166,8 @@ export const LeftSidebar = memo(function LeftSidebar({
   onRenameThread: (id: number, title: string) => Promise<boolean>
   onDeleteThread: (id: number) => Promise<void>
   onTitleAnimationComplete: () => void
+  // Today is a page of its own, shown by the dashboard in place of the workspace.
+  onOpenToday: () => void
   // Threads with a reply being written or waiting, and those finished unread.
   runStates?: Record<number, RunState>
   unreadThreadIds?: number[]
@@ -189,7 +191,6 @@ export const LeftSidebar = memo(function LeftSidebar({
     todosOpenFromParent !== undefined && onTodosOpenChange !== undefined
   const todosOpen = todosControlled ? todosOpenFromParent : ownTodosOpen
   const setTodosOpen = todosControlled ? onTodosOpenChange : setOwnTodosOpen
-  const [todayOpen, setTodayOpen] = useState(false)
   const reveal = useStartupReveal()
 
   return (
@@ -223,7 +224,7 @@ export const LeftSidebar = memo(function LeftSidebar({
               defaultMessage: "Today",
             })}
             icon={SunIcon}
-            onClick={() => setTodayOpen(true)}
+            onClick={onOpenToday}
           />
           <SidebarNavButton
             label={intl.formatMessage({
@@ -268,7 +269,6 @@ export const LeftSidebar = memo(function LeftSidebar({
         unreadThreadIds={unreadThreadIds}
       />
       <TodoDialog open={todosOpen} onOpenChange={setTodosOpen} />
-      <TodayDialog open={todayOpen} onOpenChange={setTodayOpen} />
     </SidebarFrame>
   )
 })

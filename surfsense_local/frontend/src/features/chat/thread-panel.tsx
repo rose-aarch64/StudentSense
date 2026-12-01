@@ -179,6 +179,7 @@ export function ThreadPanel({
   headerStart,
   headerEnd,
   mentionables,
+  workspaceName,
 }: {
   live: LiveThreadSource
   thread: ChatThread | null
@@ -213,6 +214,8 @@ export function ThreadPanel({
   headerEnd?: ReactNode
   // What the composer's `@` can name.
   mentionables?: Mentionables
+  // The open workspace's name, shown before the chat's title.
+  workspaceName?: string
 }) {
   const reveal = useStartupReveal()
   const contextUsage = useContextUsage(
@@ -318,6 +321,19 @@ export function ThreadPanel({
         header={
           <>
             {headerStart}
+            {workspaceName ? (
+              <span
+                className="max-w-[10rem] min-w-0 shrink truncate text-sm text-muted-foreground"
+                title={workspaceName}
+              >
+                {workspaceName}
+                {thread == null ? null : (
+                  <span aria-hidden className="pl-2">
+                    /
+                  </span>
+                )}
+              </span>
+            ) : null}
             {thread == null ? null : editing ? (
               <Input
                 ref={titleInputRef}

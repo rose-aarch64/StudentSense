@@ -2,6 +2,7 @@
 
 import base64
 import logging
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -14,8 +15,10 @@ from modules.agent.tool_endpoint.bind_comic import BIND_COMIC
 from modules.agent.tool_endpoint.confirm_job import CONFIRM_JOB, confirm_listing
 from modules.agent.tool_endpoint.convert_document import CONVERT_DOCUMENT
 from modules.agent.tool_endpoint.create_artifact import CREATE_ARTIFACT
+from modules.agent.tool_endpoint.find_sources import FIND_SOURCES
 from modules.agent.tool_endpoint.list_images import LIST_IMAGES
 from modules.agent.tool_endpoint.make_image import MAKE_IMAGE
+from modules.agent.tool_endpoint.open_document import OPEN_DOCUMENT
 from modules.agent.tool_endpoint.pdf_form import PDF_FORM
 from modules.agent.tool_endpoint.pdf_pages import PDF_PAGES
 from modules.agent.tool_endpoint.pdf_stamp import PDF_STAMP
@@ -30,6 +33,7 @@ from modules.agent.tool_endpoint.run_job import RUN_JOB, job_listing
 from modules.agent.tool_endpoint.save_page import SAVE_PAGE
 from modules.agent.tool_endpoint.search_sources import SEARCH_SOURCES
 from modules.agent.tool_endpoint.search_web import SEARCH_WEB
+from modules.agent.tool_endpoint.select_sources import SELECT_SOURCES
 from modules.agent.tool_endpoint.source_pages import SOURCE_PAGES
 from modules.agent.tool_endpoint.tool import (
     InlineImage,
@@ -51,6 +55,9 @@ TOOLS: dict[str, Tool] = {
     tool.listing["name"]: tool
     for tool in (
         SEARCH_SOURCES,
+        FIND_SOURCES,
+        SELECT_SOURCES,
+        OPEN_DOCUMENT,
         CREATE_ARTIFACT,
         RENDER_DOCUMENT,
         SAVE_PAGE,
@@ -93,9 +100,17 @@ def listings(scope: TurnScope) -> list[dict[str, Any]]:
 
 
 async def call(
-    message: dict[str, Any], params: dict[str, Any], session: Session, scope: TurnScope
+    message: dict[str, Any],
+    params: dict[str, Any],
+    session: Session,
+    scope: TurnScope,
+    publish: Callable[[Sequence[dict[str, Any]]], None] | None = None,
 ) -> dict[str, Any]:
-    """Run one tool; a refusal is a result the model reads, not a protocol error."""
+    """Run one tool; a refusal is a result the model reads, not a protocol error.
+
+    `publish` sends a result's actions to the page. It runs here, on the event
+    loop and after the tool's transaction has committed, so a refused call sends none.
+    """
     tool = TOOLS.get(params.get("name", ""))
     if tool is None:
         return replies.error(
@@ -119,6 +134,8 @@ async def call(
             message, _content(str(refused), (), is_error=True, reads_images=False)
         )
     if isinstance(made, ToolResult):
+        if made.actions and publish is not None:
+            publish(made.actions)
         return replies.result(
             message,
             _content(

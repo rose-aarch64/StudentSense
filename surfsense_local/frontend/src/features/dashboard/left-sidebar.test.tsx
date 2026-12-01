@@ -25,6 +25,7 @@ function baseProps() {
     onRenameThread: vi.fn(async () => true),
     onDeleteThread: vi.fn(async () => undefined),
     onTitleAnimationComplete: vi.fn(),
+    onOpenToday: vi.fn(),
     sources: <div data-testid="sources-slot">Sources go here</div>,
   }
 }
@@ -88,6 +89,17 @@ describe("LeftSidebar", () => {
 
     expect(screen.getByRole("button", { name: "Chats" })).toBeTruthy()
     expect(screen.getByTestId("sources-slot")).toBeTruthy()
+  })
+
+  it("asks the page to open Today, and opens no dialog itself", async () => {
+    const props = baseProps()
+    const user = userEvent.setup()
+    render(<LeftSidebar {...props} />)
+
+    await user.click(screen.getByRole("button", { name: "Today" }))
+
+    expect(props.onOpenToday).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole("dialog")).toBeNull()
   })
 
   it("puts Today and To-do with the main rows, right under Chats", async () => {

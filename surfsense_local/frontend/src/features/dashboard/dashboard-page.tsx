@@ -73,6 +73,10 @@ import { TitleBarUpdate } from "@/features/updates/title-bar-update"
 import type { Workspace, WorkspaceFolder } from "@/features/workspaces/api"
 import { useWorkspaces } from "@/features/workspaces/use-workspaces"
 import { useStartupReveal } from "@/features/startup/use-startup-reveal"
+import { useUiActions } from "@/features/chat/runs/use-ui-actions"
+import { applyActions } from "@/features/today/apply-actions"
+import { TodayPage } from "@/features/today/today-page"
+import { useToday } from "@/features/today/use-today"
 import { useStableCallback } from "@/hooks/use-stable-callback"
 import { onStorageSettingsRequested } from "@/features/storage/open-storage-settings"
 import { intl } from "@/i18n/intl"
@@ -140,6 +144,7 @@ function WorkspaceDashboard({
   onOpenPlugins,
   modelsVisited,
   compactRail,
+  onOpenToday,
 }: {
   workspace: Workspace
   selection: ModelSelection | null
@@ -160,6 +165,8 @@ function WorkspaceDashboard({
   modelsVisited: number
   // The workspace rail, which a phone shows in the sidebar's sheet.
   compactRail?: ReactNode
+  // Today is a page that takes this workspace's place.
+  onOpenToday: () => void
 }) {
   const reveal = useStartupReveal()
   const compact = useCompactLayout()
@@ -265,6 +272,11 @@ function WorkspaceDashboard({
     setSourcePreviewId(documentId)
     writeSourcePreview(workspace.id, documentId)
     if (compact) setDrawerOpen(true)
+  })
+  // What the agent asks of the page: open a source, set the ticks.
+  useUiActions(chat.activeThreadId, {
+    open: openSourcePreview,
+    select: sources.selectDocuments,
   })
   const toggleSourcePreview = useStableCallback((documentId: number) => {
     const next = sourcePreviewId === documentId ? null : documentId
@@ -457,6 +469,10 @@ function WorkspaceDashboard({
     if (sourcePreviewOpen) closeSourcePreview()
     setDrawerOpen(false)
   })
+  const openToday = useStableCallback(() => {
+    setDrawerOpen(false)
+    onOpenToday()
+  })
   const drawerNewChat = useStableCallback(() => {
     startNewChat()
     setDrawerOpen(false)
@@ -582,6 +598,7 @@ function WorkspaceDashboard({
           animatingTitleThreadId={chat.animatingTitleThreadId}
           isLoadingThreads={chat.isLoadingThreads}
           onNewChat={compact ? drawerNewChat : sidebarNewChat}
+          onOpenToday={openToday}
           onSelectThread={compact ? drawerSelectThread : sidebarSelectThread}
           onRenameThread={sidebarRenameThread}
           onDeleteThread={sidebarDeleteThread}
@@ -608,6 +625,7 @@ function WorkspaceDashboard({
       <ThreadPanel
         headerStart={headerStart}
         headerEnd={headerEnd}
+        workspaceName={workspace.name}
         live={chat.liveThread}
         thread={chat.activeThread}
         view={chat.conversationView}
@@ -917,6 +935,20 @@ export function DashboardPage({
 }) {
   const compact = useCompactLayout()
   const workspaces = useWorkspaces(initialWorkspaces, initialFolders)
+  // Today replaces the workspace while it is open. Its conversation lives here,
+  // above the workspace, so leaving and coming back keeps it.
+  const [todayOpen, setTodayOpen] = useState(false)
+  const today = useToday((actions) => {
+    // A reply that lands after the person went back is theirs to read in the
+    // conversation: acting on it would move them, or tick sources under a
+    // workspace that has already read its ticks.
+    if (!todayOpen) return
+    // The ticks and the preview are saved first, and the workspace reads them as it mounts.
+    const target = applyActions(actions)
+    if (target === null) return
+    workspaces.select(target)
+    setTodayOpen(false)
+  })
   const initial: Availability =
     initialAvailability ??
     (initialProviderAvailable
@@ -1049,7 +1081,10 @@ export function DashboardPage({
       folders={workspaces.folders}
       activeWorkspaceId={workspaces.activeWorkspace.id}
       isMutating={workspaces.isMutating}
-      onSelect={workspaces.select}
+      onSelect={(id) => {
+        setTodayOpen(false)
+        workspaces.select(id)
+      }}
       onCreate={workspaces.create}
       onRename={workspaces.rename}
       onDelete={workspaces.remove}
@@ -1067,33 +1102,38 @@ export function DashboardPage({
     <NewChatModeProvider>
       <DashboardShell>
         {compact ? null : rail}
-        <WorkspaceDashboard
-          key={workspaces.activeWorkspace.id}
-          compactRail={compact ? rail : undefined}
-          workspace={workspaces.activeWorkspace}
-          selection={usableSelection}
-          providerAvailable={providerAvailable}
-          modelIssue={issue}
-          needsConsent={availability.status === "needs-consent"}
-          onAllowModelIssue={allowModelIssue}
-          onModelIssueSettings={() =>
-            openSettings(
-              availability.status === "needs-consent"
-                ? "network"
-                : "chat-models"
-            )
-          }
-          onModelRequired={() => openSettings("chat-models")}
-          onModelCheck={() => setRefusedSends((count) => count + 1)}
-          onModelSelected={onModelSelected}
-          onOpenLicense={() => openSettings("license")}
-          onOpenAudioSettings={() => openSettings("audio-models")}
-          onOpenSpeechSettings={() => openSettings("speech-models")}
-          onOpenModelSettings={openSettings}
-          onOpenOfficeSupport={openOfficeSupport}
-          onOpenPlugins={openPlugins}
-          modelsVisited={modelsVisited}
-        />
+        {todayOpen ? (
+          <TodayPage today={today} onBack={() => setTodayOpen(false)} />
+        ) : (
+          <WorkspaceDashboard
+            key={workspaces.activeWorkspace.id}
+            compactRail={compact ? rail : undefined}
+            workspace={workspaces.activeWorkspace}
+            selection={usableSelection}
+            providerAvailable={providerAvailable}
+            modelIssue={issue}
+            needsConsent={availability.status === "needs-consent"}
+            onAllowModelIssue={allowModelIssue}
+            onModelIssueSettings={() =>
+              openSettings(
+                availability.status === "needs-consent"
+                  ? "network"
+                  : "chat-models"
+              )
+            }
+            onModelRequired={() => openSettings("chat-models")}
+            onModelCheck={() => setRefusedSends((count) => count + 1)}
+            onModelSelected={onModelSelected}
+            onOpenLicense={() => openSettings("license")}
+            onOpenAudioSettings={() => openSettings("audio-models")}
+            onOpenSpeechSettings={() => openSettings("speech-models")}
+            onOpenModelSettings={openSettings}
+            onOpenOfficeSupport={openOfficeSupport}
+            onOpenPlugins={openPlugins}
+            modelsVisited={modelsVisited}
+            onOpenToday={() => setTodayOpen(true)}
+          />
+        )}
         <SettingsDialog
           open={settingsOpen}
           section={settingsSection}

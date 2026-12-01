@@ -39,7 +39,11 @@ type Entry = Omit<LiveRun, "lastSeq"> & {
 
 type Listener = () => void
 type EndedListener = (threadId: number) => void
-type FrameListener = (threadId: number, event: ChatStreamEvent) => void
+type FrameListener = (
+  threadId: number,
+  event: ChatStreamEvent,
+  seq: number | null
+) => void
 
 const NO_RUNS: Readonly<Record<number, RunSummary>> = {}
 
@@ -206,7 +210,7 @@ export async function pump(
         summarize(threadId)
         notifySoon()
       }
-      for (const listener of [...frameListeners]) listener(threadId, event)
+      for (const listener of [...frameListeners]) listener(threadId, event, seq)
     }
   } finally {
     end(threadId)

@@ -4,7 +4,7 @@ Stateless and JSON only (MCP 2025-11-25, Streamable HTTP): every request is
 answered in the response to its own POST, and nothing is kept between them.
 """
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -19,6 +19,7 @@ async def answer(
     session: Session,
     scope: Callable[[], Awaitable[TurnScope]],
     asks_for: int | None = None,
+    publish: Callable[[Sequence[dict[str, Any]]], None] | None = None,
 ) -> dict[str, Any] | None:
     """The reply to one message; None for a notification, which gets none.
 
@@ -44,7 +45,9 @@ async def answer(
             asked = await plugin_asks.ask(message, params, asks_for)
             if asked is not None:
                 return asked
-        return await offered_tools.call(message, params, session, await scope())
+        return await offered_tools.call(
+            message, params, session, await scope(), publish
+        )
     if method == "ping":
         return replies.result(message, {})
     return replies.error(message, replies.UNKNOWN_METHOD, f"no method {method!r}")

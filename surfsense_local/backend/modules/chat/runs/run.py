@@ -1,5 +1,6 @@
 import asyncio
 import json
+import uuid
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 
@@ -31,6 +32,9 @@ class Run:
     """
 
     def __init__(self, on_state: Callable[[RunState], None] | None = None) -> None:
+        # Frame numbers restart with every run; this tells a window's replay of one
+        # run from the start of the next.
+        self.token = uuid.uuid4().hex
         self._frames: list[bytes] = []
         # Each frame's text kind, or None for a frame that is not only text.
         self._kinds: list[str | None] = []

@@ -13,6 +13,8 @@ Step-by-step guides, with videos: [Have the agent write a report or a deck](/doc
 
 The agent searches and reads only the sources ticked in the **Sources** panel, and any you [name with `@`](#name-a-source-with-). Ticks are not a security boundary: [code the agent writes](#code-the-agent-writes) runs with your user's permissions. Under your message the chat shows what it worked from, such as "Working from Plan.pdf" or "Working from 5 sources". Tick a folder to give it everything in that folder.
 
+The agent can also change the ticks and open a source for you. Ask it to "use only my chapter 4 notes" or "open my lab notes": it finds the sources by name, ticks them in the **Sources** panel and opens the one you asked for in the preview. Because it can tick sources you hadn't, check "Working from" under your message to see what it used. A tick it sets in a chat you have switched away from does not carry over, so tick again if you come back to that chat.
+
 ## Name a source with @
 
 In an Agentic chat, type `@` in the composer and choose **Sources** or **Artifacts**, or keep typing a name to search both. Pick one and it sits in your message as a chip, which you delete as one piece, and the agent is pointed at it. The agent can read what you name even if it isn't ticked, and it can keep reading it for the rest of that chat. Your ticks in the **Sources** panel don't change.
@@ -112,8 +114,8 @@ To make a document or run an analysis, the agent writes a short script, and Surf
 <Callout type="warn">
   This runner is not a sandbox. A script runs with your user's permissions and
   could read your files or reach the network. A source written to steer the
-  model could try to misuse that. Only tick sources you trust in Agentic
-  chats.
+  model could try to misuse that, and could ask the agent to tick more
+  sources. Only tick sources you trust in Agentic chats.
 </Callout>
 
 ## Approvals
