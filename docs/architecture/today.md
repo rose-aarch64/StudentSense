@@ -38,5 +38,5 @@ The agent can have its own, a second file `agent-persona.md` read by `GET /perso
 - Only tasks are read. Canvas announcements and pages are not.
 - The answer arrives whole, with no streaming: a constrained JSON reply does not read as prose while it arrives.
 - The model cannot look at a result and then decide: "find then open" is one step, resolved by the server, and a name that matches more than one thing is asked about in the reply, not chosen.
-- A model that ignores the schema can still be answered in plain text, but its actions are lost. The constrained reply has been tested against a stand-in model, not a real local one.
+- A model that ignores the schema can still be answered in plain text, but its actions are lost. The constrained reply has been run once against Qwen3-8B (Q4, through Ollama): it switched workspaces, opened and selected sources, but only after the instruction said outright that the model is not shown the sources and must not refuse. Other models are untested.
 - Opening Today unmounts the workspace, so an unsent message in its composer is lost. Its ticks and open chat are kept in the browser's storage; whether a reply still being written survives the unmount has not been checked.
