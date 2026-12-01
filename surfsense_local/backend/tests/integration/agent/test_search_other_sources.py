@@ -55,10 +55,10 @@ async def test_it_never_offers_a_ticked_source(
     assert "chromosomes" not in text
 
 
-async def test_it_names_the_current_selection(
+async def test_it_tells_the_agent_to_add_a_source_not_to_replace_the_selection(
     tools: ToolEndpoint, engine: Engine, real_model: object
 ) -> None:
-    """select_sources replaces the selection, so the agent needs the numbers to add to."""
+    """Adding keeps what is ticked, so the agent needs no list of it."""
     workspace_id = await tools.workspace()
     plan, _ = ingest(engine, workspace_id, "Plan", SHIPPING)
     ingest(engine, workspace_id, "Lecture 9", MITOSIS)
@@ -66,8 +66,9 @@ async def test_it_names_the_current_selection(
 
     text, _ = await search(tools, workspace_id, thread, QUESTION)
 
-    assert f"Selected now: {plan}" in text
     assert "surfsense_select_sources" in text
+    assert "add" in text.rsplit("</source>", 1)[1]
+    assert "Selected now" not in text
 
 
 async def test_it_leaves_out_a_trashed_folders_source(
@@ -138,7 +139,9 @@ async def test_a_source_cannot_forge_an_entry_or_the_instruction(
     assert text.count("<source ") == 1
     assert text.count("</source>") == 1
     assert 'id="57"' not in text
-    assert f"Selected now: {plan}." in text.rsplit("</source>", 1)[1]
+    own_words = text.rsplit("</source>", 1)[1]
+    assert "only if its passage answers" in own_words
+    assert "all=true" not in own_words
 
 
 async def test_it_shows_at_most_five_sources_and_a_short_passage_of_each(
@@ -157,19 +160,6 @@ async def test_it_shows_at_most_five_sources_and_a_short_passage_of_each(
     assert " word" * 120 not in text
 
 
-async def test_it_says_none_when_nothing_is_selected(
-    tools: ToolEndpoint, engine: Engine, real_model: object
-) -> None:
-    """An empty selection is told as none, so the agent does not invent numbers."""
-    workspace_id = await tools.workspace()
-    ingest(engine, workspace_id, "Lecture 9", MITOSIS)
-    thread = tools.thread(workspace_id, SourceScope(document_ids=[]))
-
-    text, _ = await search(tools, workspace_id, thread, QUESTION)
-
-    assert "Selected now: none." in text
-
-
 async def test_it_refuses_a_thread_the_workspace_does_not_have(
     tools: ToolEndpoint, engine: Engine, real_model: object
 ) -> None:
@@ -177,7 +167,7 @@ async def test_it_refuses_a_thread_the_workspace_does_not_have(
     workspace_id = await tools.workspace()
     ingest(engine, workspace_id, "Lecture 9", MITOSIS)
 
-    text, is_error = await search(tools, workspace_id, 999_999, QUESTION)
+    _, is_error = await search(tools, workspace_id, 999_999, QUESTION)
 
     assert is_error is True
 

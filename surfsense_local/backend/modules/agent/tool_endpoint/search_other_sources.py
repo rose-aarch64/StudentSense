@@ -94,13 +94,12 @@ def search_other(session: Session, scope: TurnScope, arguments: dict[str, Any]) 
         f"{_plain(best[number])[:EXCERPT]}\n</source>"
         for number in shown
     ]
-    now = ", ".join(str(number) for number in sorted(selected)) or "none"
     # Search always ranks something, so only the passage can say whether it answers.
     return "\n\n".join(entries) + (
         "\n\nThese are the nearest sources, not confirmed answers. Suggest one only "
         "if its passage answers the question, and ask the user before selecting it. "
-        f"Selected now: {now}. To add a source, call surfsense_select_sources with "
-        "the selected numbers plus that one, since it replaces the selection."
+        "To select it, call surfsense_select_sources with add true and its number: "
+        "that keeps what is already selected."
     )
 
 
