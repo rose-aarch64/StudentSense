@@ -31,6 +31,7 @@ from modules.agent.tool_endpoint.render_document import RENDER_DOCUMENT
 from modules.agent.tool_endpoint.revise_document import REVISE_DOCUMENT
 from modules.agent.tool_endpoint.run_job import RUN_JOB, job_listing
 from modules.agent.tool_endpoint.save_page import SAVE_PAGE
+from modules.agent.tool_endpoint.search_other_sources import SEARCH_OTHER_SOURCES
 from modules.agent.tool_endpoint.search_sources import SEARCH_SOURCES
 from modules.agent.tool_endpoint.search_web import SEARCH_WEB
 from modules.agent.tool_endpoint.select_sources import SELECT_SOURCES
@@ -72,6 +73,7 @@ TOOLS: dict[str, Tool] = {
         PDF_PAGES,
         PDF_STAMP,
         PDF_FORM,
+        SEARCH_OTHER_SOURCES,
         SEARCH_WEB,
         READ_WEB_PAGE,
         READ_YOUTUBE_TRANSCRIPT,
