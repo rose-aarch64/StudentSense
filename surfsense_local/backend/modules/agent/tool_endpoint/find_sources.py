@@ -7,8 +7,12 @@ from sqlalchemy.orm import Session
 
 from modules.agent.tool_endpoint.tool import Tool, ToolCallError
 from modules.agent.tool_endpoint.turn_scope import TurnScope
+from modules.agent.tool_endpoint.usable_folder import usable_folder_ids
 from modules.agent.tool_endpoint.usable_source import usable_ids
 from modules.documents.models import Document, DocumentStatus
+from modules.folders.models import Folder, FolderState
+from modules.source_scope.resolve import resolve_scope
+from modules.source_scope.schemas import SourceScope
 
 SHOWN = 20
 # Looked at before trashed ones are dropped, so a few of them cannot empty a page.
@@ -18,16 +22,18 @@ CANDIDATES = 500
 LISTING: dict[str, Any] = {
     "name": "find_sources",
     "description": (
-        "Find the user's sources by words in their titles, selected or not. "
-        "Returns each match as its number and title. Use the numbers with "
-        "surfsense_open_document and surfsense_select_sources."
+        "Find the user's folders and sources by words in their names, selected "
+        "or not. Returns each folder as 'folder N: name (how many sources)' and "
+        "each source as 'N: title'. Use a source's number with "
+        "surfsense_open_document and surfsense_select_sources document_ids, and "
+        "a folder's number with surfsense_select_sources folder_ids."
     ),
     "inputSchema": {
         "type": "object",
         "properties": {
             "query": {
                 "type": "string",
-                "description": "Part of a source's title.",
+                "description": "Part of a folder's name or a source's title.",
             }
         },
         "required": ["query"],
@@ -53,12 +59,41 @@ def find(session: Session, scope: TurnScope, arguments: dict[str, Any]) -> str:
     # Trashed and deleting folders' sources are dropped as a chat's scope drops them.
     usable = usable_ids(session, scope.workspace_id, [row.id for row in candidates])
     found = [row for row in candidates if row.id in usable]
-    if not found:
-        return f"No source has {query.strip()!r} in its title."
-    lines = [f"{row.id}: {row.title}" for row in found[:SHOWN]]
-    if len(found) > SHOWN:
-        lines.append(f"{len(found) - SHOWN} more match: use a longer query.")
+    lines = [*_folder_lines(session, scope.workspace_id, query.strip())]
+    lines += [f"{row.id}: {row.title}" for row in found]
+    if not lines:
+        return f"No source or folder has {query.strip()!r} in its name."
+    if len(lines) > SHOWN:
+        lines = [
+            *lines[:SHOWN],
+            f"{len(lines) - SHOWN} more match: use a longer query.",
+        ]
     return "\n".join(lines)
+
+
+def _folder_lines(session: Session, workspace_id: int, query: str) -> list[str]:
+    """Each live folder whose name matches, with the ready sources it holds now."""
+    folders = session.execute(
+        select(Folder.id, Folder.name)
+        .where(
+            Folder.workspace_id == workspace_id,
+            Folder.state == FolderState.READY,
+            Folder.name.icontains(query, autoescape=True),
+        )
+        .order_by(Folder.name, Folder.id)
+        .limit(CANDIDATES)
+    ).all()
+    usable = usable_folder_ids(session, workspace_id, [row.id for row in folders])
+    lines = []
+    for row in folders:
+        if row.id not in usable:
+            continue
+        held = len(
+            resolve_scope(session, workspace_id, SourceScope(folder_ids=[row.id])).ids
+        )
+        noun = "source" if held == 1 else "sources"
+        lines.append(f"folder {row.id}: {row.name} ({held} {noun})")
+    return lines
 
 
 FIND_SOURCES = Tool(listing=LISTING, run=find)

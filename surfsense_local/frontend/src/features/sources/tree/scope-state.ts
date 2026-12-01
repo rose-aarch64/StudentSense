@@ -30,10 +30,18 @@ export function everySource(all: boolean): ScopeMarks {
 
 /** Only these documents ticked, whatever was ticked before. */
 export function onlyDocuments(ids: readonly number[]): ScopeMarks {
+  return onlySources(ids, [])
+}
+
+/** Only these folders and documents ticked, whatever was ticked before. */
+export function onlySources(
+  documentIds: readonly number[],
+  folderIds: readonly number[]
+): ScopeMarks {
   return {
     all: false,
-    folders: new Map(),
-    documents: new Map(ids.map((id) => [id, true])),
+    folders: new Map(folderIds.map((id) => [id, true])),
+    documents: new Map(documentIds.map((id) => [id, true])),
   }
 }
 

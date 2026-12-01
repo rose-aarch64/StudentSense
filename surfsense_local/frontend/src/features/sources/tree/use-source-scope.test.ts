@@ -99,6 +99,27 @@ describe("useSourceScope", () => {
     expect(result.current.scope.folder_ids).toEqual([2])
   })
 
+  it("selectDocuments with folders ticks the folder, which keeps following its files", () => {
+    const { result } = scopeFor(1)
+    act(() => result.current.setDocumentIncluded(10, true))
+
+    act(() => result.current.selectDocuments(false, [], false, [2]))
+
+    expect(result.current.scope.folder_ids).toEqual([2])
+    expect(result.current.includedDocumentIds).toEqual([20])
+    expect(readRememberedTicks(1).folders.get(2)).toBe(true)
+  })
+
+  it("selectDocuments with add and folders keeps what was ticked", () => {
+    const { result } = scopeFor(1)
+    act(() => result.current.setDocumentIncluded(10, true))
+
+    act(() => result.current.selectDocuments(false, [], true, [2]))
+
+    expect(result.current.includedDocumentIds).toEqual([10, 20])
+    expect(result.current.scope.folder_ids).toEqual([2])
+  })
+
   it("selectDocuments with add of a source already ticked changes nothing", () => {
     const { result } = scopeFor(1)
     act(() => result.current.setDocumentIncluded(10, true))

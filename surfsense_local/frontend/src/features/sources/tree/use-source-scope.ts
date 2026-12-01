@@ -8,7 +8,7 @@ import {
   everySource,
   isDocumentIncluded,
   markIncluded,
-  onlyDocuments,
+  onlySources,
   scopeOf,
   ticksOf,
   type ScopeMarks,
@@ -79,17 +79,24 @@ export function useSourceScope(
   )
   // The agent's choice: every source, only these, or these added to the ticks.
   const selectDocuments = useStableCallback(
-    (all: boolean, documentIds: number[], add = false) => {
+    (
+      all: boolean,
+      documentIds: number[],
+      add = false,
+      folderIds: number[] = []
+    ) => {
       if (all) setMarks(everySource(true))
       else if (add)
         setMarks((current) =>
-          documentIds.reduce(
-            (marks, id) =>
-              markIncluded(marks, index, { kind: "document", id }, true),
+          [
+            ...folderIds.map((id) => ({ kind: "folder" as const, id })),
+            ...documentIds.map((id) => ({ kind: "document" as const, id })),
+          ].reduce(
+            (marks, target) => markIncluded(marks, index, target, true),
             current
           )
         )
-      else setMarks(onlyDocuments(documentIds))
+      else setMarks(onlySources(documentIds, folderIds))
     }
   )
 

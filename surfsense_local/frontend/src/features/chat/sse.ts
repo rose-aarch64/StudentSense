@@ -13,6 +13,8 @@ export type UiAction =
       // Only when the model adds to the ticks instead of replacing them.
       add?: boolean
       document_ids: number[]
+      // Folders the model ticked; absent when it chose none.
+      folder_ids?: number[]
     }
 
 export type Citation = {

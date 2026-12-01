@@ -130,7 +130,7 @@ describe("useUiActions", () => {
     })
     await settle()
 
-    expect(handlers.select).toHaveBeenCalledWith(false, [2, 3], false)
+    expect(handlers.select).toHaveBeenCalledWith(false, [2, 3], false, [])
     await stream.drop()
   })
 
@@ -149,7 +149,26 @@ describe("useUiActions", () => {
     })
     await settle()
 
-    expect(handlers.select).toHaveBeenCalledWith(false, [7], true)
+    expect(handlers.select).toHaveBeenCalledWith(false, [7], true, [])
+    await stream.drop()
+  })
+
+  it("passes the folders the model ticked", async () => {
+    const handlers = { open: vi.fn(), select: vi.fn() }
+    renderHook(() => useUiActions(THREAD, handlers))
+    const stream = run()
+
+    stream.send(1, {
+      type: "ui-action",
+      run: "run-a",
+      action: "select_sources",
+      all: false,
+      document_ids: [],
+      folder_ids: [4],
+    })
+    await settle()
+
+    expect(handlers.select).toHaveBeenCalledWith(false, [], false, [4])
     await stream.drop()
   })
 })
