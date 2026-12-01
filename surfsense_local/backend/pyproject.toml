@@ -172,7 +172,11 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-v --tb=short -ra --strict-markers --import-mode=importlib -m 'not packaging'"
+addopts = "-v --tb=short -ra --strict-markers --import-mode=importlib -m 'not packaging' -p tests.remove_test_data"
+# The temp folders of tests that passed are removed, and only the last run's are kept:
+# /tmp is memory on some systems, and a full run left about 5 GB there.
+tmp_path_retention_policy = "failed"
+tmp_path_retention_count = 1
 markers = [
     "unit: pure logic tests, no database or external services",
     "integration: tests that run against a real SQLite database built by migrations",
