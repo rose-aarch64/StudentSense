@@ -24,7 +24,8 @@ _GREP_IN = f"the selected sources' files in {SOURCES}/"
 
 _NOTHING_SELECTED = (
     "No sources are selected for this request, so there is nothing to search. "
-    "Ask the user to select the sources to use."
+    "Ask the user to select the sources to use, or look for one with "
+    "surfsense_search_other_sources."
 )
 
 # Written out flat: small local models garble a schema that refers to definitions.

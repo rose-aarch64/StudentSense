@@ -1,5 +1,6 @@
 """The search tool for the sources that are not selected: which of them answers what the selected ones do not."""
 
+import re
 from typing import Any
 
 from sqlalchemy import select
@@ -48,6 +49,11 @@ LISTING: dict[str, Any] = {
 }
 
 
+def _plain(text: str) -> str:
+    """Text of a source with no tag or quote in it, so it cannot close or fake an entry."""
+    return re.sub(r'[<>"]', "", text)
+
+
 def search_other(session: Session, scope: TurnScope, arguments: dict[str, Any]) -> str:
     query = arguments.get("query")
     if not isinstance(query, str) or not query.strip():
@@ -84,7 +90,9 @@ def search_other(session: Session, scope: TurnScope, arguments: dict[str, Any]) 
         ).all()
     )
     entries = [
-        f"{number}: {titles[number]}\n{best[number][:EXCERPT]}" for number in shown
+        f'<source id="{number}" title="{_plain(titles[number])}">\n'
+        f"{_plain(best[number])[:EXCERPT]}\n</source>"
+        for number in shown
     ]
     now = ", ".join(str(number) for number in sorted(selected)) or "none"
     # Search always ranks something, so only the passage can say whether it answers.
