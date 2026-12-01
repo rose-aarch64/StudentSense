@@ -54,11 +54,7 @@ def offered(api: AgentAPI, request: int) -> list[str]:
     """Every tool but opencode's own and SurfSense's, offered to one model request."""
     tools = api.model.requests[request].get("tools") or []
     names = (t["function"]["name"] for t in tools)
-    return sorted(
-        n
-        for n in names
-        if n.startswith(("notes", "weather", "surfsense_open", "surfsense_find"))
-    )
+    return sorted(n for n in names if n.startswith(("notes", "weather")) or n in ASKS)
 
 
 def told(api: AgentAPI, request: int = 0) -> str:
