@@ -234,6 +234,14 @@
   -webkit-app-region: drag;
 }
 
+/* A full-screen panel starts at the top of the screen, under the strip above,
+   whose drag region could take clicks meant for the panel's header buttons. */
+.electron body:has(:fullscreen)::before,
+.electron-macos body:has(:fullscreen)::before {
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+
 .electron body:has([data-onboarding-page])::before,
 .electron-macos body:has([data-onboarding-page])::before {
   background: color-mix(in oklab, var(--muted) 30%, transparent);

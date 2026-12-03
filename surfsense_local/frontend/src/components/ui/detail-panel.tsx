@@ -7,6 +7,8 @@ import {
   XIcon,
 } from "@/components/ui/icons"
 import { intl } from "@/i18n/intl"
+import { holdLayout } from "@/lib/layout-hold"
+import { PortalContainerProvider } from "./portal-container"
 import { OverflowTooltip } from "@/components/ui/overflow-tooltip"
 import { Separator } from "@/components/ui/separator"
 import { ColumnHeader } from "@/components/ui/column-header"
@@ -39,45 +41,59 @@ export function DetailPanel({
   fullscreenable?: boolean
   children: ReactNode
 }) {
-  const panelRef = useRef<HTMLElement>(null)
+  const [panel, setPanel] = useState<HTMLElement | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  // Whether this panel holds the page layout: from the click that asks for full
+  // screen until full screen ends, so the viewport growing cannot swap layouts.
+  const holding = useRef(false)
+  const releaseLayout = () => {
+    if (!holding.current) return
+    holding.current = false
+    holdLayout(false)
+  }
 
   useEffect(() => {
-    if (!fullscreenable) return
-    const panel = panelRef.current
+    if (!fullscreenable || !panel) return
     // The browser's own event, so leaving with Esc updates the button too.
-    const sync = () => setIsFullscreen(document.fullscreenElement === panel)
+    const sync = () => {
+      const on = document.fullscreenElement === panel
+      setIsFullscreen(on)
+      if (!on) releaseLayout()
+    }
     document.addEventListener("fullscreenchange", sync)
     return () => {
       document.removeEventListener("fullscreenchange", sync)
       // Closing the panel, or opening another document, must not leave the
       // window full screen with nothing in it.
-      if (panel && document.fullscreenElement === panel) {
+      if (document.fullscreenElement === panel) {
         void document.exitFullscreen().catch(() => {})
       }
+      releaseLayout()
     }
-  }, [fullscreenable])
+  }, [fullscreenable, panel])
 
   const toggleFullscreen = () => {
-    const panel = panelRef.current
     if (!panel) return
     if (document.fullscreenElement === panel) {
       void document.exitFullscreen().catch(() => {})
     } else {
+      holding.current = true
+      holdLayout(true)
       // A browser may refuse; nothing changes then, and nothing needs saying.
-      void panel.requestFullscreen().catch(() => {})
+      void panel.requestFullscreen().catch(releaseLayout)
     }
   }
 
   return (
     <aside
-      ref={panelRef}
+      ref={setPanel}
       className={cn(
         "flex h-full min-w-0 flex-col bg-background",
         side === "left" ? "border-r" : "border-l"
       )}
       aria-label={ariaLabel}
     >
+      <PortalContainerProvider value={isFullscreen ? panel : null}>
       <ColumnHeader className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
         <OverflowTooltip
           label={title}
@@ -138,6 +154,7 @@ export function DetailPanel({
       >
         {children}
       </div>
+      </PortalContainerProvider>
     </aside>
   )
 }

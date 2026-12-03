@@ -6,6 +6,7 @@ import type * as React from "react"
 import { AppDialogHost } from "@/components/ui/app-dialog-slot"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "@/components/ui/icons"
+import { usePortalContainer } from "@/components/ui/portal-container"
 import { intl } from "@/i18n/intl"
 import { cn } from "@/lib/utils"
 
@@ -17,8 +18,15 @@ function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
 }
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
+function DialogPortal({ container, ...props }: DialogPrimitive.Portal.Props) {
+  const fullscreenContainer = usePortalContainer()
+  return (
+    <DialogPrimitive.Portal
+      data-slot="dialog-portal"
+      container={container ?? fullscreenContainer}
+      {...props}
+    />
+  )
 }
 
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {

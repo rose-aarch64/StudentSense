@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { act, cleanup, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
+import { holdLayout, layoutHeld } from "@/lib/layout-hold"
 import { render, stubFullscreen } from "@/test-utils"
 
 import { DetailPanel } from "./detail-panel"
@@ -29,6 +30,7 @@ function withFullscreen() {
 
 afterEach(() => {
   cleanup()
+  holdLayout(false)
   fullscreen?.restore()
   fullscreen = null
 })
@@ -103,6 +105,60 @@ describe("DetailPanel full screen", () => {
     unmount()
 
     expect(stub.exit).toHaveBeenCalledTimes(1)
+  })
+
+  it("holds the page layout from the click until full screen ends", async () => {
+    const stub = withFullscreen()
+    const user = userEvent.setup()
+    render(panel({ fullscreenable: true }))
+    expect(layoutHeld()).toBe(false)
+
+    await user.click(screen.getByRole("button", { name: "Full screen" }))
+    expect(layoutHeld()).toBe(true)
+
+    act(() =>
+      stub.setElement(screen.getByRole("complementary", { name: "Document" }))
+    )
+    expect(layoutHeld()).toBe(true)
+    act(() => stub.setElement(null))
+    expect(layoutHeld()).toBe(false)
+  })
+
+  it("lets the layout go when the browser refuses the request", async () => {
+    const stub = withFullscreen()
+    stub.request.mockRejectedValue(new Error("denied"))
+    const user = userEvent.setup()
+    render(panel({ fullscreenable: true }))
+
+    await user.click(screen.getByRole("button", { name: "Full screen" }))
+
+    await waitFor(() => expect(layoutHeld()).toBe(false))
+  })
+
+  it("lets the layout go when the panel unmounts in full screen", async () => {
+    const stub = withFullscreen()
+    const user = userEvent.setup()
+    const { unmount } = render(panel({ fullscreenable: true }))
+    await user.click(screen.getByRole("button", { name: "Full screen" }))
+    act(() =>
+      stub.setElement(screen.getByRole("complementary", { name: "Document" }))
+    )
+    expect(layoutHeld()).toBe(true)
+
+    unmount()
+
+    expect(layoutHeld()).toBe(false)
+  })
+
+  it("does not release a hold another panel took", () => {
+    const stub = withFullscreen()
+    const { unmount } = render(panel({ fullscreenable: true }))
+    act(() => holdLayout(true))
+    act(() => stub.setElement(document.body))
+
+    unmount()
+
+    expect(layoutHeld()).toBe(true)
   })
 
   it("unmounting while another element is full screen leaves it alone", () => {
