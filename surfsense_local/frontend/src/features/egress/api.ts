@@ -242,6 +242,24 @@ function describeOne(destination: string, host: string, purpose?: string) {
       ),
     }
   }
+  // The user's Google account: sign-in, and the Tasks list SurfSense copies into.
+  if (purpose === "google_tasks") {
+    return {
+      label: host,
+      title: intl.formatMessage({
+        id: "egress_google_tasks_prompt_title",
+        defaultMessage: "Allow SurfSense to use your Google Tasks?",
+      }),
+      body: intl.formatMessage(
+        {
+          id: "egress_google_tasks_prompt_body",
+          defaultMessage:
+            "SurfSense signs in to your Google account and copies your to-do list to a Google Tasks list named SurfSense, using {host}. It sends each task’s title, due date, notes and whether it is done, and nothing else. You can turn this off any time in Settings › Network.",
+        },
+        { host }
+      ),
+    }
+  }
   // Add from the web and the agent read each page from its own site, on the
   // user's connection. Before the hosts below: any of them can be a page's.
   if (purpose === "web_page") {

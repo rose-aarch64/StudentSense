@@ -28,6 +28,7 @@ import {
   Settings2Icon,
   EmbeddingIcon,
   File02Icon,
+  Task01Icon,
   Video01Icon,
 } from "@/components/ui/icons"
 import {
@@ -44,6 +45,7 @@ import {
   type PluginsStart,
 } from "@/features/plugins/plugins-settings"
 import { CanvasSettings } from "@/features/canvas/canvas-settings"
+import { GoogleTasksSettings } from "@/features/google-tasks/google-tasks-settings"
 import { AgentPersonaSettings } from "@/features/persona/agent-persona-settings"
 import { PersonaSettings } from "@/features/persona/persona-settings"
 import { LicenseSettings } from "@/features/license/license-settings"
@@ -91,6 +93,7 @@ export type SettingsSectionId =
   | "network"
   | "plugins"
   | "canvas"
+  | "google-tasks"
   | "persona"
   | "license"
   | "about"
@@ -238,6 +241,7 @@ const ALL_SECTIONS = [
   { id: "license", group: "settings", icon: LicenseIcon },
   { id: "plugins", group: "settings", icon: PlugIcon },
   { id: "canvas", group: "settings", icon: LibraryBigIcon },
+  { id: "google-tasks", group: "settings", icon: Task01Icon },
   { id: "persona", group: "settings", icon: BotIcon },
   { id: "chat-models", group: "models", icon: Chat01Icon },
   { id: "image-models", group: "models", icon: Image01Icon },
@@ -359,6 +363,11 @@ const SECTION_LABELS: Record<SettingsSectionId, () => string> = {
     intl.formatMessage({
       id: "settings_nav_canvas_label",
       defaultMessage: "Canvas",
+    }),
+  "google-tasks": () =>
+    intl.formatMessage({
+      id: "settings_nav_google_tasks_label",
+      defaultMessage: "Google Tasks",
     }),
   persona: () =>
     intl.formatMessage({
@@ -527,6 +536,9 @@ export function SettingsDialog({
               />
             ) : null}
             {activeSection.id === "canvas" ? <CanvasSettings /> : null}
+            {activeSection.id === "google-tasks" ? (
+              <GoogleTasksSettings />
+            ) : null}
             {activeSection.id === "persona" ? (
               <>
                 <PersonaSettings />

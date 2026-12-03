@@ -19,7 +19,7 @@ export type PluginSignInState =
       name: string | null
     }
 
-function openSignInPage(url: string) {
+export function openSignInPage(url: string) {
   if (window.surfsense?.openExternal) {
     void window.surfsense.openExternal(url)
     return
