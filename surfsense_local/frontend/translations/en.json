@@ -2313,6 +2313,8 @@
   "todos_next_week_title": "Next week",
   "todos_older_title": "Older",
   "todos_overdue_title": "Overdue",
+  "todos_panel_collapse_aria": "Collapse to-do",
+  "todos_panel_expand_aria": "Expand to-do",
   "todos_priority_aria": "Priority",
   "todos_priority_high": "High",
   "todos_priority_high_mark": "High priority",

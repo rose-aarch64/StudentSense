@@ -2313,6 +2313,8 @@
   "todos_next_week_title": "다음 주",
   "todos_older_title": "이전",
   "todos_overdue_title": "기한 지남",
+  "todos_panel_collapse_aria": "할 일 접기",
+  "todos_panel_expand_aria": "할 일 펼치기",
   "todos_priority_aria": "우선순위",
   "todos_priority_high": "높음",
   "todos_priority_high_mark": "높은 우선순위",

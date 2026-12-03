@@ -2313,6 +2313,8 @@
   "todos_next_week_title": "Semaine prochaine",
   "todos_older_title": "Plus anciennes",
   "todos_overdue_title": "En retard",
+  "todos_panel_collapse_aria": "Replier la liste des tâches",
+  "todos_panel_expand_aria": "Déplier la liste des tâches",
   "todos_priority_aria": "Priorité",
   "todos_priority_high": "Haute",
   "todos_priority_high_mark": "Priorité haute",

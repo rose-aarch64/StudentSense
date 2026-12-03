@@ -2313,6 +2313,8 @@
   "todos_next_week_title": "下周",
   "todos_older_title": "较早",
   "todos_overdue_title": "已逾期",
+  "todos_panel_collapse_aria": "收起待办",
+  "todos_panel_expand_aria": "展开待办",
   "todos_priority_aria": "优先级",
   "todos_priority_high": "高",
   "todos_priority_high_mark": "高优先级",

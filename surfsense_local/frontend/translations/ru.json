@@ -2313,6 +2313,8 @@
   "todos_next_week_title": "На следующей неделе",
   "todos_older_title": "Старые",
   "todos_overdue_title": "Просрочено",
+  "todos_panel_collapse_aria": "Свернуть задачи",
+  "todos_panel_expand_aria": "Развернуть задачи",
   "todos_priority_aria": "Приоритет",
   "todos_priority_high": "Высокий",
   "todos_priority_high_mark": "Высокий приоритет",

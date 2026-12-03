@@ -2313,6 +2313,8 @@
   "todos_next_week_title": "来週",
   "todos_older_title": "以前",
   "todos_overdue_title": "期限切れ",
+  "todos_panel_collapse_aria": "やることを折りたたむ",
+  "todos_panel_expand_aria": "やることを展開",
   "todos_priority_aria": "優先度",
   "todos_priority_high": "高",
   "todos_priority_high_mark": "優先度：高",

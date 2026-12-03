@@ -2313,6 +2313,8 @@
   "todos_next_week_title": "Próxima semana",
   "todos_older_title": "Antigas",
   "todos_overdue_title": "Atrasadas",
+  "todos_panel_collapse_aria": "Recolher tarefas",
+  "todos_panel_expand_aria": "Expandir tarefas",
   "todos_priority_aria": "Prioridade",
   "todos_priority_high": "Alta",
   "todos_priority_high_mark": "Prioridade alta",

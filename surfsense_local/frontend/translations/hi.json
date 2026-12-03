@@ -2313,6 +2313,8 @@
   "todos_next_week_title": "अगला सप्ताह",
   "todos_older_title": "पुराने",
   "todos_overdue_title": "समय सीमा बीत चुकी",
+  "todos_panel_collapse_aria": "करने की सूची समेटें",
+  "todos_panel_expand_aria": "करने की सूची फैलाएं",
   "todos_priority_aria": "प्राथमिकता",
   "todos_priority_high": "उच्च",
   "todos_priority_high_mark": "उच्च प्राथमिकता",

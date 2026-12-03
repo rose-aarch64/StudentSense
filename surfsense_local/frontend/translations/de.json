@@ -2313,6 +2313,8 @@
   "todos_next_week_title": "Nächste Woche",
   "todos_older_title": "Älter",
   "todos_overdue_title": "Überfällig",
+  "todos_panel_collapse_aria": "Aufgaben einklappen",
+  "todos_panel_expand_aria": "Aufgaben ausklappen",
   "todos_priority_aria": "Priorität",
   "todos_priority_high": "Hoch",
   "todos_priority_high_mark": "Hohe Priorität",
