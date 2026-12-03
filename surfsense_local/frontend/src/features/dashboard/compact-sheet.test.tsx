@@ -52,6 +52,30 @@ describe("a compact sheet", () => {
     expect(onClose).toHaveBeenCalledTimes(2)
   })
 
+  it("is out of the accessibility tree and ignores Escape while another sheet covers it", async () => {
+    const onClose = vi.fn()
+    render(
+      <CompactSheet
+        open
+        covered
+        side="end"
+        label="Studio"
+        closeLabel="Back to the chat"
+        onClose={onClose}
+      >
+        <p>inside</p>
+      </CompactSheet>
+    )
+
+    expect(screen.queryByRole("dialog", { name: "Studio" })).toBeNull()
+    const sheet = screen.getByText("inside").closest("[role=dialog]")
+    expect(sheet?.hasAttribute("inert")).toBe(true)
+
+    await userEvent.setup().keyboard("{Escape}")
+
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
   it("does not close on Escape while closed", async () => {
     const onClose = sheet(false)
 

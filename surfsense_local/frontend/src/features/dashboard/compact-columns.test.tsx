@@ -130,10 +130,14 @@ describe("the compact columns", () => {
   it("stacks the detail sheet above Studio", () => {
     columns({ studioOpen: true, detailOpen: true })
 
-    const studio = screen.getByRole("dialog", { name: "Studio" })
+    // Covered, so Studio is out of the accessibility tree and found by label.
+    const studio = document.querySelector(
+      '[role="dialog"][aria-label="Studio"]'
+    )
     const detail = screen.getByRole("dialog", { name: "Details" })
+    expect(studio?.hasAttribute("inert")).toBe(true)
     expect(
-      studio.compareDocumentPosition(detail) & Node.DOCUMENT_POSITION_FOLLOWING
+      studio!.compareDocumentPosition(detail) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()
   })
 

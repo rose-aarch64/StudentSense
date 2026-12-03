@@ -5,8 +5,6 @@ import { intl } from "@/i18n/intl"
 import { CompactSheet } from "./compact-sheet"
 import { CompactSources } from "./compact-sources"
 
-const noop = () => {}
-
 /**
  * The phone's columns: the chat fills the window, with the sources in a bar
  * below it, and the sidebar and the detail panel are full-screen sheets over
@@ -88,6 +86,7 @@ export function CompactColumns({
           is on top, and an opened artifact covers the list. */}
       <CompactSheet
         open={studioOpen}
+        covered={detailOpen}
         side="end"
         label={intl.formatMessage({
           id: "dashboard_compact_studio_aria",
@@ -97,8 +96,7 @@ export function CompactColumns({
           id: "dashboard_compact_back_aria",
           defaultMessage: "Back to the chat",
         })}
-        // Covered by an opened artifact, one Escape closes only that.
-        onClose={detailOpen ? noop : onStudioClose}
+        onClose={onStudioClose}
       >
         {studio}
       </CompactSheet>
