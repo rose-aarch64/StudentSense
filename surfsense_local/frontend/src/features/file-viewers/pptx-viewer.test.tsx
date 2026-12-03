@@ -42,6 +42,20 @@ describe("source slide viewer", () => {
     expect(renderer.open.mock.lastCall![0].byteLength).toBe(4)
   })
 
+  it("draws the slides in a column that drops its width cap in full screen", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(new ArrayBuffer(4)))
+    )
+
+    render(<PptxViewer {...props} />)
+
+    await vi.waitFor(() => expect(renderer.open).toHaveBeenCalled())
+    const column = renderer.open.mock.lastCall![1] as HTMLElement
+    expect(column.className).toContain("max-w-4xl")
+    expect(column.className).toContain("[:fullscreen_&]:max-w-none")
+  })
+
   it("says so when the server refuses the file", async () => {
     vi.stubGlobal(
       "fetch",

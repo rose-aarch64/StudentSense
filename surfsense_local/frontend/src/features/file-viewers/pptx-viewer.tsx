@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { intl } from "@/i18n/intl"
 import type { FileViewerProps } from "./registry"
+import { SLIDE_COLUMN } from "./slide-column"
 
 // Same renderer as Studio's deck viewer, fed by a source's original-document
 // URL. Loaded lazily: it is large and touches the DOM on import.
@@ -121,7 +122,7 @@ export function PptxViewer({ url }: FileViewerProps) {
   return (
     <div className="relative h-full bg-neutral-100 text-neutral-950">
       <div ref={scrollRef} className="absolute inset-0 overflow-auto">
-        <div ref={contentRef} className="mx-auto max-w-4xl py-6" />
+        <div ref={contentRef} className={SLIDE_COLUMN} />
       </div>
       {loading ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-muted-foreground">

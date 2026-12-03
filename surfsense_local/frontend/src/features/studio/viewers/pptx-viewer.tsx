@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { SLIDE_COLUMN } from "@/features/file-viewers/slide-column"
 import { intl } from "@/i18n/intl"
 import { fileUrl, type ArtifactDetail } from "../api"
 
@@ -129,7 +130,7 @@ export function PptxViewer({ artifact }: { artifact: ArtifactDetail }) {
   return (
     <div className="relative h-full bg-neutral-100 text-neutral-950">
       <div ref={scrollRef} className="absolute inset-0 overflow-auto">
-        <div ref={contentRef} className="mx-auto max-w-4xl py-6" />
+        <div ref={contentRef} className={SLIDE_COLUMN} />
       </div>
       {loading ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-muted-foreground">
