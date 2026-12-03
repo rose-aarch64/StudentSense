@@ -1,8 +1,8 @@
 # To-do list
 
-A list of tasks with a due date and a checkbox, across every workspace. The user writes tasks, and [Canvas](canvas.md) makes one for each assignment. [Google Tasks](google-tasks.md) can copy the list to a phone. The list is a dialog the sidebar's To-do row opens, and its routes are `/todos`.
+A list of tasks with a due date and a checkbox, across every workspace. The user writes tasks, and [Canvas](canvas.md) makes one for each assignment. [Google Tasks](google-tasks.md) can copy the list to a phone. On a desktop width the list is a panel above Studio in the right column; the sidebar's To-do row opens the same list in a dialog, which a phone uses. Its routes are `/todos`.
 
-**Code:** [`surfsense_local/backend/modules/todos/`](../../surfsense_local/backend/modules/todos/), [`alembic/versions/0037_todos.py`](../../surfsense_local/backend/alembic/versions/0037_todos.py), [`surfsense_local/frontend/src/features/todos/`](../../surfsense_local/frontend/src/features/todos/), [`sidebar-footer.tsx`](../../surfsense_local/frontend/src/features/dashboard/sidebar-footer.tsx)
+**Code:** [`surfsense_local/backend/modules/todos/`](../../surfsense_local/backend/modules/todos/), [`alembic/versions/0037_todos.py`](../../surfsense_local/backend/alembic/versions/0037_todos.py), [`surfsense_local/frontend/src/features/todos/`](../../surfsense_local/frontend/src/features/todos/) (`todo-panel.tsx`, `todo-dialog.tsx`), [`right-panel.tsx`](../../surfsense_local/frontend/src/features/dashboard/right-panel.tsx), [`sidebar-footer.tsx`](../../surfsense_local/frontend/src/features/dashboard/sidebar-footer.tsx)
 
 ## The table
 
@@ -41,6 +41,8 @@ Same-day tasks keep the order they were added in. Older tasks are set aside, nev
 A person's tasks are theirs alone. A task [Canvas](canvas.md#tasks) made has its title and due date overwritten by each sync, and keeps the subject, priority and description the user gave it. The sync gives a task a subject, `Course/Group`, only while it has none ([Canvas](canvas.md#tasks)). It may be marked done when the assignment is handed in, and never has a check taken away. A task the user deletes stays deleted.
 
 ## The screen
+
+On a desktop width, [`todo-panel.tsx`](../../surfsense_local/frontend/src/features/todos/todo-panel.tsx) puts the list at the top of the right column, above Studio, as `RightPanel`'s `todos` slot: the dialog's add box and sections, with a chevron on its heading that folds it to that line and gives Studio the column. The fold is saved in `localStorage` (`TODO_PANEL_KEY`, beside the right panel's own choice). Each half takes half the column and scrolls on its own. An inspected citation or artifact replaces the whole column, panel included, and Studio's phone sheet (which renders `RightPanel` without `todos`) has no panel. In Docker's browser the corner "Hide right panel" toggle sits on the to-do heading, the column's top line. The panel and the dialog share one `["todos"]` query, so a change in either shows in both and on the Today page.
 
 The sidebar's To-do row, under Chats, opens a dialog ([`todo-dialog.tsx`](../../surfsense_local/frontend/src/features/todos/todo-dialog.tsx)): a box to add a task with an optional due date, subject, priority and description, then the board's sections, each row a checkbox named by its title, its subject as a tag, a "High priority" mark, a one-line description, its due date, and edit and delete buttons. Edit opens [`edit-todo-dialog.tsx`](../../surfsense_local/frontend/src/features/todos/edit-todo-dialog.tsx). The subject boxes suggest subjects already in use. The add form leaves a blank subject, a blank description and the default priority out of the request. Overdue is open and Done is closed, each with a count; empty sections are hidden. A date has no time, so a picked day is due at the end of it on the user's clock. Every change refetches the board, since the server owns its order, so a task just checked moves to Done.
 
