@@ -528,7 +528,7 @@
   "google_tasks_failure_unreachable_error": "No se pudo contactar con Google.",
   "google_tasks_not_pushed_status": "Aún no se ha copiado.",
   "google_tasks_pushed_status": "Última copia: {when, date, ::yMMMdjm}",
-  "google_tasks_settings_body": "Copia tu lista de tareas pendientes a una lista de Google Tasks llamada SurfSense, para que el widget de Tasks de tu teléfono pueda mostrarla. Los cambios que hagas en Google Tasks no se copian de vuelta aquí.",
+  "google_tasks_settings_body": "Copia tu lista de tareas pendientes a una lista de Google Tasks llamada SurfSense, para que el widget de Tasks de tu teléfono pueda mostrarla. Las tareas que añadas o marques como hechas en Google Tasks también vuelven aquí. Los demás cambios no se copian de vuelta.",
   "google_tasks_settings_title": "Google Tasks",
   "google_tasks_sign_in_button": "Iniciar sesión en Google",
   "google_tasks_sign_in_waiting_status": "Esperando a que termines de iniciar sesión en tu navegador.",

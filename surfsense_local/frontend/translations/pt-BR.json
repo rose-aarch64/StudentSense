@@ -528,7 +528,7 @@
   "google_tasks_failure_unreachable_error": "Não foi possível acessar o Google.",
   "google_tasks_not_pushed_status": "Ainda não copiado.",
   "google_tasks_pushed_status": "Última cópia: {when, date, ::yMMMdjm}",
-  "google_tasks_settings_body": "Copia sua lista de tarefas para uma lista do Google Tasks chamada SurfSense, para que o widget do Tasks no seu celular possa exibi-la. As alterações feitas no Google Tasks não são copiadas de volta para cá.",
+  "google_tasks_settings_body": "Copia sua lista de tarefas para uma lista do Google Tasks chamada SurfSense, para que o widget do Tasks no seu celular possa exibi-la. As tarefas que você adiciona ou conclui no Google Tasks também voltam para cá. As outras alterações não são copiadas de volta.",
   "google_tasks_settings_title": "Google Tasks",
   "google_tasks_sign_in_button": "Entrar no Google",
   "google_tasks_sign_in_waiting_status": "Aguardando você concluir o login no navegador.",

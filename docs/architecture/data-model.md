@@ -255,7 +255,8 @@ From `0044`. Which Google task a to-do became.
 |---|---|
 | `todo_id` | primary key, the to-do's id, with no foreign key: a deleted to-do leaves its link so the next pass can delete the Google task |
 | `google_task_id` | Google's id of the task |
-| `content_hash` | SHA-256 of the title, notes, due date and status last sent, so an unchanged to-do sends nothing |
+| `content_hash` | SHA-256 of the title, notes, due date and status Google holds: what was last sent, or Google's own body after a change was read back, so an unchanged to-do sends nothing |
+| `google_done` | from `0045`, nullable: whether Google had the task done at the last sync, sent or read back; backfilled from the to-do's done state, null for a link whose to-do was gone |
 | `updated_at` | |
 
 ### `canvas_links`
@@ -505,6 +506,7 @@ erDiagram
 | `0042` | `0042_todo_subject_priority_description.py` | `todos.subject`, `priority` and `description`, added in place; downgrading drops them |
 | `0043` | `0043_workspace_hidden.py` | `workspaces.hidden`, added in place; downgrading drops it |
 | `0044` | `0044_google_tasks.py` | `google_tasks_connection`, one row, and `google_task_links`, with no foreign key to `todos`; downgrading drops both |
+| `0045` | `0045_google_done.py` | `google_task_links.google_done`, added in place and backfilled from each to-do's done state; downgrading drops it and keeps the links |
 
 - Before the API applies a pending revision to an existing database, `upgrade_to_head` writes a `VACUUM INTO` copy to `<data>/backups/<from>-<to>.db` (via `.partial`, renamed once complete) and keeps the newest two ([`migration_snapshot.py`](../../surfsense_local/backend/shared/migration_snapshot.py)). A new database or one at head writes none. If the copy fails, nothing migrates and the API start fails with the reason. To restore: quit SurfSense, replace `surfsense.db` with the snapshot, and start the app.
 - Migrations run on every API start and are idempotent. Autogenerate is off: it renders a rename as a drop plus an add, which deletes a column's data silently, and `env.py` carries no `target_metadata`, so it cannot be used by accident.

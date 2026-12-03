@@ -528,7 +528,7 @@
   "google_tasks_failure_unreachable_error": "Googleに接続できませんでした。",
   "google_tasks_not_pushed_status": "まだコピーされていません。",
   "google_tasks_pushed_status": "最終コピー: {when, date, ::yMMMdjm}",
-  "google_tasks_settings_body": "やることリストを、SurfSenseという名前のGoogle Tasksリストにコピーします。スマートフォンのTasksウィジェットで表示できます。Google Tasksで行った変更は、こちらにはコピーされません。",
+  "google_tasks_settings_body": "やることリストを、SurfSenseという名前のGoogle Tasksリストにコピーします。スマートフォンのTasksウィジェットで表示できます。Google Tasksで追加したタスクや完了にしたタスクは、こちらにも反映されます。それ以外の変更は、こちらにはコピーされません。",
   "google_tasks_settings_title": "Google Tasks",
   "google_tasks_sign_in_button": "Googleにサインイン",
   "google_tasks_sign_in_waiting_status": "ブラウザーでサインインが完了するのを待っています。",

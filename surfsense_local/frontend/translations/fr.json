@@ -528,7 +528,7 @@
   "google_tasks_failure_unreachable_error": "Google n’a pas pu être joint.",
   "google_tasks_not_pushed_status": "Pas encore copié.",
   "google_tasks_pushed_status": "Dernière copie : {when, date, ::yMMMdjm}",
-  "google_tasks_settings_body": "Copie votre liste de tâches dans une liste Google Tasks nommée SurfSense, afin que le widget Tasks de votre téléphone puisse l’afficher. Les modifications faites dans Google Tasks ne sont pas recopiées ici.",
+  "google_tasks_settings_body": "Copie votre liste de tâches dans une liste Google Tasks nommée SurfSense, afin que le widget Tasks de votre téléphone puisse l’afficher. Les tâches que vous ajoutez ou cochez dans Google Tasks reviennent aussi ici. Les autres modifications ne sont pas recopiées.",
   "google_tasks_settings_title": "Google Tasks",
   "google_tasks_sign_in_button": "Se connecter à Google",
   "google_tasks_sign_in_waiting_status": "En attente de la fin de votre connexion dans le navigateur.",

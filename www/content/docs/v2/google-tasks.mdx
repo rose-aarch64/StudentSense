@@ -5,7 +5,7 @@ description: See your to-do list in the Tasks widget on your Android phone
 
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 
-SurfSense can copy your [to-do list](/docs/v2/workspaces) into Google Tasks, so the Tasks widget on your Android phone's home screen shows it. The copy goes one way. SurfSense writes to Google Tasks and never reads from it, so a task you tick or edit in Google Tasks does not change here.
+SurfSense can copy your [to-do list](/docs/v2/workspaces) into Google Tasks, so the Tasks widget on your Android phone's home screen shows it. Two things come back: a task you add in Google Tasks becomes a to-do here, and a task you tick or untick there is marked done or not done here. An edit to a task's title, date or notes in Google Tasks does not come back.
 
 It needs a Google account and a free OAuth client from your own Google Cloud project. SurfSense has no client of its own, so you share nothing with anyone else.
 
@@ -14,6 +14,14 @@ It needs a Google account and a free OAuth client from your own Google Cloud pro
 Each task's title, due date, notes and whether it is done. The notes hold the subject, the priority when it is not medium, and the description. Everything goes into a list named SurfSense. Your other Google lists are never touched.
 
 Google keeps only the date of a due time. A task due at 11:59 PM shows on that day with no time.
+
+## What comes back
+
+- **A task you add in Google Tasks** becomes a to-do with the same title, due date, notes and done state. It belongs to no workspace and has medium priority. A task with no title waits until it has one, and a subtask arrives as an ordinary to-do.
+- **A tick or untick** marks the to-do done or not done. If you also changed that to-do in SurfSense, your change in SurfSense is kept.
+- **A task you delete in Google Tasks** does not delete the to-do.
+
+Changes come back on the next copy, which runs every 15 minutes, or when you select **Sync now**.
 
 ## Set it up
 
@@ -51,7 +59,7 @@ On your phone, add the Tasks widget to the home screen and pick the list SurfSen
 
 ## Disconnecting
 
-**Disconnect** forgets your sign-in and the saved client. It leaves the SurfSense list in Google. Delete that list in Google Tasks before you connect again, or each task appears twice.
+**Disconnect** forgets your sign-in and the saved client. It leaves the SurfSense list in Google. When you connect again, SurfSense matches the tasks in that list to your to-dos by title and due date, so nothing appears twice.
 
 ## If you run SurfSense in Docker
 

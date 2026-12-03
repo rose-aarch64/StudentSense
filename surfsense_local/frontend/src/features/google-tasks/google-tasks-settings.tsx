@@ -19,7 +19,7 @@ export function GoogleTasksSettings() {
       description={intl.formatMessage({
         id: "google_tasks_settings_body",
         defaultMessage:
-          "Copies your to-do list to a Google Tasks list named SurfSense, so the Tasks widget on your phone can show it. Changes you make in Google Tasks are not copied back here.",
+          "Copies your to-do list to a Google Tasks list named SurfSense, so the Tasks widget on your phone can show it. Tasks you add or tick off in Google Tasks come back here too. Other changes you make in Google Tasks are not copied back.",
       })}
     >
       {connection === undefined ? (

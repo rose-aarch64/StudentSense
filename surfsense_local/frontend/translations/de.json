@@ -528,7 +528,7 @@
   "google_tasks_failure_unreachable_error": "Google konnte nicht erreicht werden.",
   "google_tasks_not_pushed_status": "Noch nicht kopiert.",
   "google_tasks_pushed_status": "Zuletzt kopiert: {when, date, ::yMMMdjm}",
-  "google_tasks_settings_body": "Kopiert deine Aufgabenliste in eine Google-Tasks-Liste namens SurfSense, damit das Tasks-Widget auf deinem Handy sie anzeigen kann. Änderungen, die du in Google Tasks machst, werden nicht hierher zurückkopiert.",
+  "google_tasks_settings_body": "Kopiert deine Aufgabenliste in eine Google-Tasks-Liste namens SurfSense, damit das Tasks-Widget auf deinem Handy sie anzeigen kann. Aufgaben, die du in Google Tasks hinzufügst oder abhakst, kommen auch hierher zurück. Andere Änderungen, die du in Google Tasks machst, werden nicht zurückkopiert.",
   "google_tasks_settings_title": "Google Tasks",
   "google_tasks_sign_in_button": "Bei Google anmelden",
   "google_tasks_sign_in_waiting_status": "Warte darauf, dass du die Anmeldung in deinem Browser abschließt.",

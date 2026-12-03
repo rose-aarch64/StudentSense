@@ -528,7 +528,7 @@
   "google_tasks_failure_unreachable_error": "Не удалось связаться с Google.",
   "google_tasks_not_pushed_status": "Ещё не копировалось.",
   "google_tasks_pushed_status": "Последнее копирование: {when, date, ::yMMMdjm}",
-  "google_tasks_settings_body": "Копирует ваш список задач в список Google Tasks с названием SurfSense, чтобы его мог показывать виджет Tasks на вашем телефоне. Изменения, сделанные в Google Tasks, сюда не копируются.",
+  "google_tasks_settings_body": "Копирует ваш список задач в список Google Tasks с названием SurfSense, чтобы его мог показывать виджет Tasks на вашем телефоне. Задачи, которые вы добавляете или отмечаете выполненными в Google Tasks, тоже попадают сюда. Остальные изменения сюда не копируются.",
   "google_tasks_settings_title": "Google Tasks",
   "google_tasks_sign_in_button": "Войти в Google",
   "google_tasks_sign_in_waiting_status": "Ждём, пока вы завершите вход в браузере.",

@@ -1,9 +1,9 @@
 # Google Tasks
 
-SurfSense copies the to-do list, one way, into a Google Tasks list named `SurfSense`, so the Tasks widget on an Android phone can show it. The user signs in with their own Google OAuth client, and a background pass copies every task on a timer or on request. Nothing is read back from Google. Settings › Google Tasks is the screen, and the routes are `/google-tasks`.
+SurfSense copies the to-do list into a Google Tasks list named `SurfSense`, so the Tasks widget on an Android phone can show it, and takes back what the user adds or ticks there. The user signs in with their own Google OAuth client, and a background pass, on a timer or on request, reads the list and then copies every changed task. Only new tasks and done state come back. Settings › Google Tasks is the screen, and the routes are `/google-tasks`.
 
 **Code:** [`surfsense_local/backend/modules/google_tasks/`](../../surfsense_local/backend/modules/google_tasks/), [`alembic/versions/0044_google_tasks.py`](../../surfsense_local/backend/alembic/versions/0044_google_tasks.py), [`surfsense_local/frontend/src/features/google-tasks/`](../../surfsense_local/frontend/src/features/google-tasks/)
-**Decisions:** [ADR 0096](../adr/0096-to-dos-reach-the-phone-through-a-one-way-push-to-google-tasks.md)
+**Decisions:** [ADR 0096](../adr/0096-to-dos-reach-the-phone-through-a-one-way-push-to-google-tasks.md), [ADR 0097](../adr/0097-ticks-and-new-tasks-come-back-from-google-tasks.md)
 **Also:** [to-do list](todos.md), [egress](egress.md), [Docker](docker.md#sign-ins)
 
 ## Tables
@@ -43,11 +43,22 @@ In Docker, Caddy routes `/google-tasks/callback` to the API ([`routes.caddy`](..
 1. Read the connection and ask `require_google()` about the three hosts, in a session closed before Google is called.
 2. Exchange the refresh token for an access token.
 3. Check the saved list still exists with one request, which counts a `404` or a `400` as gone (Google answers a list id from another account either way, and documents neither). If it is gone, find a list named `SurfSense` or make one, and drop every link, since they pointed into the old list.
-4. For each to-do: no link means insert; a different hash means patch, and a `404` there, or a `200` with `deleted` set, means the user deleted just that task, so insert it again. Google keeps a deleted task and says so in the answer, which is why both count. Each link is written only after its request succeeded.
-5. For each link whose to-do is gone, delete the Google task (a `404` counts as done) and drop the link.
-6. Record `pushed_at` and clear `push_error`, or record the failure code.
+4. Read the whole list (`TasksClient.list_tasks`: `showCompleted` and `showHidden` both true, since a task ticked in Google's own apps is returned only with `showHidden`, 100 to a page), with no session open, and decide what comes back ([below](#what-comes-back)). Reading comes before pushing, so a change made in Google is adopted first and a push cannot undo it.
+5. For each to-do: no link means insert; a different hash means patch, and a `404` there, or a `200` with `deleted` set, means the user deleted just that task, so insert it again. Google keeps a deleted task and says so in the answer, which is why both count. Each link is written only after its request succeeded, with `google_done` set to the status it sent.
+6. For each link whose to-do is gone, delete the Google task (a `404` counts as done) and drop the link.
+7. Record `pushed_at` and clear `push_error`, or record the failure code.
 
 A failure records one of `google_token_unreadable`, `google_token_refused` (a refused refresh token, including the 7-day expiry of an app left in Testing), `google_rate_limited` (a `429`, or a `403` with a quota reason), `google_api_disabled` (a `403` saying the Tasks API was never turned on for the project, the likeliest setup mistake, so it does not read as a refused sign-in), `google_unreachable` and `egress_disabled`, and a failed pass is never retried at once. Google's Tasks reference documents neither that a patch with `null` clears a field nor that a reopened task needs `completed` cleared; the client sends both, as the API is known to take them.
+
+## What comes back
+
+([`pull.py`](../../surfsense_local/backend/modules/google_tasks/pull.py)) `apply_google(factory, tasks)` decides everything in one transaction, from the rows as they are then, so a change made in SurfSense while Google was being read counts as a change made here. A Google task is linked if any link row names it, even one whose to-do is gone: the push deletes that task, and reading must not make it a to-do again. Three steps, in order:
+
+1. **Match.** Each unlinked Google task is paired with an unlinked to-do of the same title and the same due date, one to one, lowest to-do id first. This is what stops disconnecting and connecting again from making every to-do twice. The link's hash is that of Google's body, so a difference between the two sides is settled by the push.
+2. **Done state.** `G` is Google's done state, `L` is `google_done` (what Google last showed) and `D` is the to-do's. `G == L` means Google did not change. Otherwise `D == L` means this side did not change either, so the tick or untick is adopted: `done_at` is Google's `completed` time (or now) or cleared, and the link keeps the hash of Google's body, so an edit made here before the tick arrived still pushes. If `D` already equals `G` the two agree and only the link is updated. A link with no known `L` records Google's state and adopts nothing. Because done is yes or no, a clash cannot arise: a to-do ticked here and not in Google is simply left for the push.
+3. **Create.** Each Google task still unlinked becomes a to-do and a link, unless its title is blank. The to-do has `source` manual, no workspace or subject, medium priority, a title cut to 500 characters, the notes as its description cut to 5000, and a due time of 11:59 PM in the board's zone on the task's date, so the date maps back to the same day ([`mapping.py`](../../surfsense_local/backend/modules/google_tasks/mapping.py)). A subtask arrives as an ordinary to-do.
+
+Nothing else a Google task holds comes back: a title, date or notes edit to a task that has a to-do is ignored.
 
 ## The timer
 
@@ -67,13 +78,16 @@ A failure records one of `google_token_unreadable`, `google_token_refused` (a re
 
 ## The screen
 
-[Settings › Google Tasks](../../surfsense_local/frontend/src/features/google-tasks/google-tasks-settings.tsx) shows a form for the client ID and secret, with the steps and the address Google returns to, until a client is saved. Saved, the panel says whether it is signed in and offers Sign in to Google while it is not. Signed in, it offers Sync now, which says how many tasks it copied and removed, a switch for the timed copy with the time of the last copy or the reason it failed, and Disconnect. A line says the copy goes one way and that Disconnect leaves the list in Google.
+[Settings › Google Tasks](../../surfsense_local/frontend/src/features/google-tasks/google-tasks-settings.tsx) shows a form for the client ID and secret, with the steps and the address Google returns to, until a client is saved. Saved, the panel says whether it is signed in and offers Sign in to Google while it is not. Signed in, it offers Sync now, which says how many tasks it copied and removed, a switch for the timed copy with the time of the last copy or the reason it failed, and Disconnect. A line says what comes back from Google and what does not, and a note says that Disconnect leaves the list in Google.
 
 ## Known gaps
 
-- The copy is one way. A task ticked, edited or deleted in Google is not read back, and a task the user deletes in Google comes back only when its to-do changes here.
-- Google keeps no time of day, so a due time of 11:59 PM becomes the date.
-- Disconnecting leaves the `SurfSense` list in Google, and connecting again inserts every to-do a second time into it. The user deletes the list in Google first.
+- Only done state and new tasks come back. A title, date or notes edit, or a deletion, made in Google is not read back, and a task the user deletes in Google comes back only when its to-do changes here.
+- A task made in Google has no workspace, subject or priority, and a subtask arrives flat. A task with a blank title waits for one.
+- Google keeps no time of day, so a due time of 11:59 PM becomes the date, and a task made in Google gets 11:59 PM.
+- Connecting again matches the tasks already in the list to the to-dos by title and due date. Two to-dos with the same title and date can pair the wrong way round, which does no harm. A list the user made by hand and named `SurfSense` has its tasks imported as to-dos.
+- A phone untick of a Canvas to-do can be re-ticked by the next Canvas sync ([Canvas](canvas.md)).
+- Not verified against live Google: that a task made or ticked in the phone's Tasks app comes back with the fields above, and that `showHidden` returns a ticked one. The reference says so.
 - In Docker, the sign-in finishes only in a browser on the host (`localhost` or `127.0.0.1`), since Google accepts a loopback address and no LAN name for a Desktop client. A paste-back, as ChatGPT has, is not built.
 - An app left in Testing in Google Cloud signs the user out every seven days. The screen says so, and says to publish the app.
 - Not verified against live Google: that a patch with `null` clears a field, that a reopened task needs `completed` cleared, what a deleted task or another account's list answers, and the reasons of a quota or API-off `403`. Each is handled for the answers Google is known or likely to give, and the first real sign-in should confirm them.

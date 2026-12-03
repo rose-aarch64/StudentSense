@@ -528,7 +528,7 @@
   "google_tasks_failure_unreachable_error": "Google से संपर्क नहीं हो सका।",
   "google_tasks_not_pushed_status": "अभी तक कॉपी नहीं हुआ।",
   "google_tasks_pushed_status": "आखिरी बार कॉपी किया गया: {when, date, ::yMMMdjm}",
-  "google_tasks_settings_body": "आपकी करने की सूची को SurfSense नाम की Google Tasks सूची में कॉपी करता है, ताकि आपके फ़ोन का Tasks विजेट उसे दिखा सके। Google Tasks में किए गए बदलाव यहां वापस कॉपी नहीं होते।",
+  "google_tasks_settings_body": "आपकी करने की सूची को SurfSense नाम की Google Tasks सूची में कॉपी करता है, ताकि आपके फ़ोन का Tasks विजेट उसे दिखा सके। Google Tasks में आप जो कार्य जोड़ते हैं या पूरे करते हैं, वे यहां भी आ जाते हैं। बाकी बदलाव वापस कॉपी नहीं होते।",
   "google_tasks_settings_title": "Google Tasks",
   "google_tasks_sign_in_button": "Google में साइन इन करें",
   "google_tasks_sign_in_waiting_status": "ब्राउज़र में आपके साइन इन पूरा करने का इंतज़ार है।",

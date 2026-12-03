@@ -1,6 +1,6 @@
 # ADR 0096: To-dos reach an Android phone through a one-way push to Google Tasks, signed in with the user's own OAuth client
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR 0097](0097-ticks-and-new-tasks-come-back-from-google-tasks.md), which lets ticks and new tasks come back
 - **Date:** 2026-12-03
 - **Source:** maintainer decision, 3 Dec 2026 (no permalink)
 

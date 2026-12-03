@@ -528,7 +528,7 @@
   "google_tasks_failure_unreachable_error": "无法连接到 Google。",
   "google_tasks_not_pushed_status": "尚未复制。",
   "google_tasks_pushed_status": "上次复制：{when, date, ::yMMMdjm}",
-  "google_tasks_settings_body": "把你的待办列表复制到名为 SurfSense 的 Google Tasks 列表，这样手机上的 Tasks 小组件就能显示它。你在 Google Tasks 中所做的更改不会复制回这里。",
+  "google_tasks_settings_body": "把你的待办列表复制到名为 SurfSense 的 Google Tasks 列表，这样手机上的 Tasks 小组件就能显示它。你在 Google Tasks 中添加或勾选完成的任务也会回到这里。其他更改不会复制回来。",
   "google_tasks_settings_title": "Google Tasks",
   "google_tasks_sign_in_button": "登录 Google",
   "google_tasks_sign_in_waiting_status": "正在等待你在浏览器中完成登录。",

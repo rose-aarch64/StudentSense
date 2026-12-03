@@ -528,7 +528,7 @@
   "google_tasks_failure_unreachable_error": "Google could not be reached.",
   "google_tasks_not_pushed_status": "Not copied yet.",
   "google_tasks_pushed_status": "Last copied {when, date, ::yMMMdjm}",
-  "google_tasks_settings_body": "Copies your to-do list to a Google Tasks list named SurfSense, so the Tasks widget on your phone can show it. Changes you make in Google Tasks are not copied back here.",
+  "google_tasks_settings_body": "Copies your to-do list to a Google Tasks list named SurfSense, so the Tasks widget on your phone can show it. Tasks you add or tick off in Google Tasks come back here too. Other changes you make in Google Tasks are not copied back.",
   "google_tasks_settings_title": "Google Tasks",
   "google_tasks_sign_in_button": "Sign in to Google",
   "google_tasks_sign_in_waiting_status": "Waiting for you to finish signing in, in your browser.",

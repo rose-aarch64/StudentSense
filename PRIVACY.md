@@ -10,7 +10,7 @@ Questions or requests: open an issue at <https://github.com/rose-aarch64/Student
 
 - The app runs on your own computer or server. It has no account and no server of mine.
 - Your data stays on your machine. I do not receive it, store it or read it.
-- The optional Google Tasks feature sends your to-do tasks to your own Google account, and only when you turn it on.
+- The optional Google Tasks feature sends your to-do tasks to your own Google account and reads back what you add or tick there, and only when you turn it on.
 
 ## What the app keeps on your machine
 
@@ -30,7 +30,9 @@ This feature is optional and off until you set it up. It copies your to-do list 
 
 **What is sent to Google.** For each to-do: its title, due date, notes (its subject, its priority if it is not the default, and its description) and whether it is done. To find its own list, the app also reads the names of your Google task lists. It keeps only the id of the SurfSense list. The requests go only to `accounts.google.com`, `oauth2.googleapis.com` and `tasks.googleapis.com`.
 
-**What is not done with it.** Information from your Google account is used only to copy your to-do list to your Google Tasks list. It is not sent to me or to anyone else, not used for advertising, not used to train models, and not read by any person. The copy goes one way: the app does not read your tasks back from Google.
+**What is read back from Google.** The app reads the tasks in the SurfSense list: each task's title, due date, notes and whether it is done. It uses them to turn a task you add in Google Tasks into a to-do, and to mark a to-do done or not done when you tick or untick it there. It does not change an existing to-do's title, date or notes from Google. What it reads is kept only on your machine.
+
+**What is not done with it.** Information from your Google account is used only to keep your to-do list and your Google Tasks list in step. It is not sent to me or to anyone else, not used for advertising, not used to train models, and not read by any person.
 
 StudentSense's use and transfer of information received from Google APIs to any other app will adhere to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 
