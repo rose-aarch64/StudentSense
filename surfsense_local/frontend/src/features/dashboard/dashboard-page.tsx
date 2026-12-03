@@ -104,7 +104,11 @@ import { RightPanel } from "./right-panel"
 import { CornerToggle, CornerToggleSlot } from "./corner-toggle"
 import { RightPanelToggle } from "./right-panel-toggle"
 import { CompactColumns } from "./compact-columns"
-import { CompactMenuButton, CompactTodoButton } from "./compact-header-buttons"
+import {
+  CompactMenuButton,
+  CompactStudioButton,
+  CompactTodoButton,
+} from "./compact-header-buttons"
 import { DashboardShell } from "./dashboard-shell"
 import { SidebarFooter } from "./sidebar-footer"
 import { useAppHeight } from "./use-app-height"
@@ -180,6 +184,7 @@ function WorkspaceDashboard({
   // saved: the drawer starts closed and the desktop's sidebar choice is left be.
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [todosOpen, setTodosOpen] = useState(false)
+  const [studioOpen, setStudioOpen] = useState(false)
   const [inspect, setInspect] = useState<Inspect>(null)
   const [rightPanelOpen, setRightPanelOpen] = useState(readRightPanelOpen)
   const [sidebarWanted, setSidebarWanted] = useState(readSidebarOpen)
@@ -585,6 +590,33 @@ function WorkspaceDashboard({
         onClose={closeInspect}
       />
     ) : null
+  const studioPanelNode = (
+    <StudioPanel
+      workspaceId={workspace.id}
+      documents={sources.documents}
+      selectedDocumentIds={sources.includedDocumentIds}
+      sourceScope={sources.sourceScope}
+      onSelectionChange={sources.setDocumentIncluded}
+      onToggleAll={sources.toggleAllIncluded}
+      formats={studio.formats}
+      isCreating={studio.isCreating}
+      error={studio.error}
+      onGenerate={studio.create}
+      onSetUpVoices={onOpenAudioSettings}
+    />
+  )
+  const artifactListNode = (
+    <ArtifactList
+      workspaceId={workspace.id}
+      artifacts={studio.artifacts}
+      formats={studio.formats}
+      isLoading={studio.isLoading}
+      onOpen={openArtifact}
+      onRegenerate={studio.regenerate}
+      onCancel={studio.cancel}
+      onDelete={studio.remove}
+    />
+  )
   const sidebarNode = (
     <>
       {sourcePreviewOpen && sourcePreview ? (
@@ -718,7 +750,10 @@ function WorkspaceDashboard({
             <CompactColumns
               chat={renderChat(
                 <CompactMenuButton onClick={() => setDrawerOpen(true)} />,
-                <CompactTodoButton onClick={() => setTodosOpen(true)} />
+                <>
+                  <CompactStudioButton onClick={() => setStudioOpen(true)} />
+                  <CompactTodoButton onClick={() => setTodosOpen(true)} />
+                </>
               )}
               rail={compactRail}
               sidebar={sidebarNode}
@@ -731,6 +766,15 @@ function WorkspaceDashboard({
               detail={detailNode}
               detailOpen={inspect !== null}
               onDetailClose={closeInspect}
+              studio={
+                <RightPanel
+                  inspect={null}
+                  studio={studioPanelNode}
+                  artifacts={artifactListNode}
+                />
+              }
+              studioOpen={studioOpen}
+              onStudioClose={() => setStudioOpen(false)}
             />
             {jobsDialog}
           </OpenArtifactContext.Provider>
@@ -844,33 +888,8 @@ function WorkspaceDashboard({
                     IN_CONTAINER ? <CornerToggleSlot className="-mr-1" /> : null
                   }
                   inspect={detailNode}
-                  studio={
-                    <StudioPanel
-                      workspaceId={workspace.id}
-                      documents={sources.documents}
-                      selectedDocumentIds={sources.includedDocumentIds}
-                      sourceScope={sources.sourceScope}
-                      onSelectionChange={sources.setDocumentIncluded}
-                      onToggleAll={sources.toggleAllIncluded}
-                      formats={studio.formats}
-                      isCreating={studio.isCreating}
-                      error={studio.error}
-                      onGenerate={studio.create}
-                      onSetUpVoices={onOpenAudioSettings}
-                    />
-                  }
-                  artifacts={
-                    <ArtifactList
-                      workspaceId={workspace.id}
-                      artifacts={studio.artifacts}
-                      formats={studio.formats}
-                      isLoading={studio.isLoading}
-                      onOpen={openArtifact}
-                      onRegenerate={studio.regenerate}
-                      onCancel={studio.cancel}
-                      onDelete={studio.remove}
-                    />
-                  }
+                  studio={studioPanelNode}
+                  artifacts={artifactListNode}
                 />
               </div>
             </RightPanelRail>

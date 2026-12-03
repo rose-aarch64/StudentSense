@@ -361,6 +361,7 @@
   "dashboard_compact_menu_aria": "打开菜单",
   "dashboard_compact_sources_all_button": "来源（全部）",
   "dashboard_compact_sources_button": "来源（已选 {count, number} 个）",
+  "dashboard_compact_studio_aria": "Studio",
   "dashboard_footer_guides_button": "指南和视频",
   "dashboard_footer_license_active_status": "许可证有效",
   "dashboard_footer_license_clock_status": "时钟不准",

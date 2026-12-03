@@ -361,6 +361,7 @@
   "dashboard_compact_menu_aria": "메뉴 열기",
   "dashboard_compact_sources_all_button": "소스 (전체)",
   "dashboard_compact_sources_button": "소스 ({count, number}개 선택됨)",
+  "dashboard_compact_studio_aria": "Studio",
   "dashboard_footer_guides_button": "가이드 및 동영상",
   "dashboard_footer_license_active_status": "라이선스 활성",
   "dashboard_footer_license_clock_status": "시계가 맞지 않음",

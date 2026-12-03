@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { Menu01Icon, Task01Icon } from "@/components/ui/icons"
+import { AiSparklesIcon, Menu01Icon, Task01Icon } from "@/components/ui/icons"
 import { intl } from "@/i18n/intl"
 
 /** The chat header's button that opens the phone's drawer. */
@@ -16,6 +16,24 @@ export function CompactMenuButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
     >
       <Menu01Icon />
+    </Button>
+  )
+}
+
+/** The chat header's button that opens Studio, which has no column on a phone. */
+export function CompactStudioButton({ onClick }: { onClick: () => void }) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-lg"
+      aria-label={intl.formatMessage({
+        id: "dashboard_compact_studio_aria",
+        defaultMessage: "Studio",
+      })}
+      onClick={onClick}
+    >
+      <AiSparklesIcon />
     </Button>
   )
 }

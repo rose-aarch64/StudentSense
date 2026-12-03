@@ -19,6 +19,9 @@ function columns(over: Partial<ComponentProps<typeof CompactColumns>> = {}) {
     detail: <p>detail</p>,
     detailOpen: false,
     onDetailClose: vi.fn(),
+    studio: <p>studio</p>,
+    studioOpen: false,
+    onStudioClose: vi.fn(),
     ...over,
   }
   render(<CompactColumns {...props} />)
@@ -103,6 +106,47 @@ describe("the compact columns", () => {
     await user.keyboard("{Escape}")
 
     expect(onDrawerClose).toHaveBeenCalledTimes(2)
+  })
+
+  it("keeps Studio out of the accessibility tree until opened", () => {
+    columns()
+
+    expect(screen.queryByRole("dialog", { name: "Studio" })).toBeNull()
+  })
+
+  it("opens Studio as a sheet that closes from its back button", async () => {
+    const { onStudioClose } = columns({ studioOpen: true })
+
+    const sheet = screen.getByRole("dialog", { name: "Studio" })
+    expect(within(sheet).getByText("studio")).toBeTruthy()
+
+    await userEvent
+      .setup()
+      .click(within(sheet).getByRole("button", { name: "Back to the chat" }))
+
+    expect(onStudioClose).toHaveBeenCalledTimes(1)
+  })
+
+  it("stacks the detail sheet above Studio", () => {
+    columns({ studioOpen: true, detailOpen: true })
+
+    const studio = screen.getByRole("dialog", { name: "Studio" })
+    const detail = screen.getByRole("dialog", { name: "Details" })
+    expect(
+      studio.compareDocumentPosition(detail) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+  })
+
+  it("lets Escape close only the detail sheet while it covers Studio", async () => {
+    const { onDetailClose, onStudioClose } = columns({
+      studioOpen: true,
+      detailOpen: true,
+    })
+
+    await userEvent.setup().keyboard("{Escape}")
+
+    expect(onDetailClose).toHaveBeenCalledTimes(1)
+    expect(onStudioClose).not.toHaveBeenCalled()
   })
 
   it("opens the detail sheet over the chat and goes back", async () => {

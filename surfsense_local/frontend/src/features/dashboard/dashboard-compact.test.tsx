@@ -68,6 +68,32 @@ function phoneServer() {
   })
 }
 
+/** The phone's server plus one ready artifact, "Report". */
+function studioServer() {
+  const server = phoneServer()
+  const report = {
+    id: 5,
+    document_id: 105,
+    format: "summary",
+    generation: 1,
+    title: "Report",
+    status: "ready",
+    error_message: null,
+    created_at: "2026-09-05T00:00:00Z",
+    updated_at: "2026-09-05T00:00:00Z",
+    version: null,
+    spec_kind: null,
+    refinable: false,
+    image_editable: false,
+  }
+  return vi.fn(async (input: RequestInfo | URL) => {
+    const path = String(input)
+    if (path.endsWith("/studio/formats")) return Response.json([])
+    if (path.endsWith("/artifacts")) return Response.json([report])
+    return server(input)
+  })
+}
+
 function page() {
   return render(
     <TooltipProvider>
@@ -243,6 +269,60 @@ describe("the dashboard on a phone", () => {
       )
     )
     expect(screen.queryByRole("dialog", { name: "Menu" })).toBeNull()
+  })
+
+  it("opens Studio from a header button and lists the artifacts", async () => {
+    stubMedia(true)
+    vi.stubGlobal("fetch", studioServer())
+    const user = userEvent.setup()
+    page()
+    await screen.findByRole("textbox", { name: "Message" })
+
+    await user.click(screen.getByRole("button", { name: "Studio" }))
+
+    const studio = screen.getByRole("dialog", { name: "Studio" })
+    expect(
+      await within(studio).findByRole("button", { name: "Report" })
+    ).toBeTruthy()
+  })
+
+  it("opens an artifact over Studio and returns to the list on back", async () => {
+    stubMedia(true)
+    vi.stubGlobal("fetch", studioServer())
+    const user = userEvent.setup()
+    page()
+    await screen.findByRole("textbox", { name: "Message" })
+    await user.click(screen.getByRole("button", { name: "Studio" }))
+    const studio = screen.getByRole("dialog", { name: "Studio" })
+
+    await user.click(
+      await within(studio).findByRole("button", { name: "Report" })
+    )
+
+    const detail = screen.getByRole("dialog", { name: "Details" })
+    expect(detail.hasAttribute("inert")).toBe(false)
+    await user.click(
+      within(detail).getByRole("button", { name: "Back to the chat" })
+    )
+
+    expect(screen.queryByRole("dialog", { name: "Details" })).toBeNull()
+    expect(
+      within(screen.getByRole("dialog", { name: "Studio" })).getByRole(
+        "button",
+        {
+          name: "Report",
+        }
+      )
+    ).toBeTruthy()
+  })
+
+  it("has no Studio header button on a desktop width", async () => {
+    stubMedia(false)
+    vi.stubGlobal("fetch", studioServer())
+    page()
+    await screen.findByRole("textbox", { name: "Message" })
+
+    expect(screen.queryByRole("button", { name: "Studio" })).toBeNull()
   })
 
   it("closes the menu after New chat", async () => {

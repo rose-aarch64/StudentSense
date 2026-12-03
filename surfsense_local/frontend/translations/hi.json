@@ -361,6 +361,7 @@
   "dashboard_compact_menu_aria": "मेनू खोलें",
   "dashboard_compact_sources_all_button": "स्रोत (सभी)",
   "dashboard_compact_sources_button": "स्रोत ({count, number} चुने गए)",
+  "dashboard_compact_studio_aria": "Studio",
   "dashboard_footer_guides_button": "गाइड और वीडियो",
   "dashboard_footer_license_active_status": "लाइसेंस सक्रिय",
   "dashboard_footer_license_clock_status": "घड़ी गलत है",

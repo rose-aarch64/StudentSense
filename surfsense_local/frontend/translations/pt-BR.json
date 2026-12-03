@@ -361,6 +361,7 @@
   "dashboard_compact_menu_aria": "Abrir menu",
   "dashboard_compact_sources_all_button": "Fontes (todas)",
   "dashboard_compact_sources_button": "Fontes ({count, number} selecionadas)",
+  "dashboard_compact_studio_aria": "Studio",
   "dashboard_footer_guides_button": "Guias e vídeos",
   "dashboard_footer_license_active_status": "Licença ativa",
   "dashboard_footer_license_clock_status": "Relógio desajustado",

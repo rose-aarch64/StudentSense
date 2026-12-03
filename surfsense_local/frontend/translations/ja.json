@@ -361,6 +361,7 @@
   "dashboard_compact_menu_aria": "メニューを開く",
   "dashboard_compact_sources_all_button": "ソース（すべて）",
   "dashboard_compact_sources_button": "ソース（{count, number}件選択中）",
+  "dashboard_compact_studio_aria": "Studio",
   "dashboard_footer_guides_button": "ガイドと動画",
   "dashboard_footer_license_active_status": "ライセンス有効",
   "dashboard_footer_license_clock_status": "時計がずれています",

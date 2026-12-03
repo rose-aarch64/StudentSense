@@ -361,6 +361,7 @@
   "dashboard_compact_menu_aria": "Ouvrir le menu",
   "dashboard_compact_sources_all_button": "Sources (toutes)",
   "dashboard_compact_sources_button": "Sources (sélectionnées : {count, number})",
+  "dashboard_compact_studio_aria": "Studio",
   "dashboard_footer_guides_button": "Guides et vidéos",
   "dashboard_footer_license_active_status": "Licence active",
   "dashboard_footer_license_clock_status": "Horloge déréglée",

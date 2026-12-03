@@ -5,6 +5,8 @@ import { intl } from "@/i18n/intl"
 import { CompactSheet } from "./compact-sheet"
 import { CompactSources } from "./compact-sources"
 
+const noop = () => {}
+
 /**
  * The phone's columns: the chat fills the window, with the sources in a bar
  * below it, and the sidebar and the detail panel are full-screen sheets over
@@ -22,6 +24,9 @@ export function CompactColumns({
   detail,
   detailOpen,
   onDetailClose,
+  studio,
+  studioOpen,
+  onStudioClose,
 }: {
   chat: ReactNode
   rail: ReactNode
@@ -36,6 +41,10 @@ export function CompactColumns({
   detail: ReactNode
   detailOpen: boolean
   onDetailClose: () => void
+  // Studio's generate panel and artifact list, a sheet below the detail one.
+  studio: ReactNode
+  studioOpen: boolean
+  onStudioClose: () => void
 }) {
   // Not saved, like the drawer: a phone opens on the chat.
   const [sourcesOpen, setSourcesOpen] = useState(false)
@@ -74,6 +83,24 @@ export function CompactColumns({
           {rail}
         </div>
         <div className="flex min-h-0 flex-1 flex-col">{sidebar}</div>
+      </CompactSheet>
+      {/* Before the detail sheet: both are fixed at one level, so the later one
+          is on top, and an opened artifact covers the list. */}
+      <CompactSheet
+        open={studioOpen}
+        side="end"
+        label={intl.formatMessage({
+          id: "dashboard_compact_studio_aria",
+          defaultMessage: "Studio",
+        })}
+        closeLabel={intl.formatMessage({
+          id: "dashboard_compact_back_aria",
+          defaultMessage: "Back to the chat",
+        })}
+        // Covered by an opened artifact, one Escape closes only that.
+        onClose={detailOpen ? noop : onStudioClose}
+      >
+        {studio}
       </CompactSheet>
       <CompactSheet
         open={detailOpen}
