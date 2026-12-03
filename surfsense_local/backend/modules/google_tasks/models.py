@@ -44,6 +44,9 @@ class GoogleTaskLink(Base):
     google_task_id: Mapped[str]
     # Hash of the body last pushed, so an unchanged to-do makes no request.
     content_hash: Mapped[str]
+    # Whether Google had the task done at the last sync, sent or read back. Null
+    # for a link whose to-do was gone when this column was added.
+    google_done: Mapped[bool | None]
     updated_at: Mapped[datetime] = mapped_column(
         server_default=func.now(), onupdate=func.now()
     )
