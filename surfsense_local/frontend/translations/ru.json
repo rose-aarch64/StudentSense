@@ -128,6 +128,8 @@
   "app_bootstrap_retry_button": "Повторить",
   "app_bootstrap_start_failed_title": "Не удалось запустить SurfSense",
   "app_bootstrap_unexpected_error": "Произошла непредвиденная ошибка",
+  "app_detail_panel_fullscreen_aria": "На весь экран",
+  "app_detail_panel_fullscreen_exit_aria": "Выйти из полноэкранного режима",
   "app_dialog_close_aria": "Закрыть",
   "app_dialog_footer_close_button": "Закрыть",
   "app_feature_badge_coming_soon_label": "Скоро",

@@ -128,6 +128,8 @@
   "app_bootstrap_retry_button": "Tentar novamente",
   "app_bootstrap_start_failed_title": "Não foi possível iniciar o SurfSense",
   "app_bootstrap_unexpected_error": "Ocorreu um erro inesperado",
+  "app_detail_panel_fullscreen_aria": "Tela cheia",
+  "app_detail_panel_fullscreen_exit_aria": "Sair da tela cheia",
   "app_dialog_close_aria": "Fechar",
   "app_dialog_footer_close_button": "Fechar",
   "app_feature_badge_coming_soon_label": "Em breve",

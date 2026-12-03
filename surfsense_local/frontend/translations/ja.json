@@ -128,6 +128,8 @@
   "app_bootstrap_retry_button": "再試行",
   "app_bootstrap_start_failed_title": "SurfSenseを起動できませんでした",
   "app_bootstrap_unexpected_error": "予期しないエラーが発生しました",
+  "app_detail_panel_fullscreen_aria": "全画面表示",
+  "app_detail_panel_fullscreen_exit_aria": "全画面表示を終了",
   "app_dialog_close_aria": "閉じる",
   "app_dialog_footer_close_button": "閉じる",
   "app_feature_badge_coming_soon_label": "近日公開",

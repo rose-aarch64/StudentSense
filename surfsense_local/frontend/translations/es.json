@@ -128,6 +128,8 @@
   "app_bootstrap_retry_button": "Reintentar",
   "app_bootstrap_start_failed_title": "SurfSense no pudo iniciarse",
   "app_bootstrap_unexpected_error": "Se produjo un error inesperado",
+  "app_detail_panel_fullscreen_aria": "Pantalla completa",
+  "app_detail_panel_fullscreen_exit_aria": "Salir de pantalla completa",
   "app_dialog_close_aria": "Cerrar",
   "app_dialog_footer_close_button": "Cerrar",
   "app_feature_badge_coming_soon_label": "Próximamente",

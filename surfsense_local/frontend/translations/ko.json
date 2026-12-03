@@ -128,6 +128,8 @@
   "app_bootstrap_retry_button": "다시 시도",
   "app_bootstrap_start_failed_title": "SurfSense를 시작할 수 없습니다",
   "app_bootstrap_unexpected_error": "예기치 않은 오류가 발생했습니다",
+  "app_detail_panel_fullscreen_aria": "전체 화면",
+  "app_detail_panel_fullscreen_exit_aria": "전체 화면 종료",
   "app_dialog_close_aria": "닫기",
   "app_dialog_footer_close_button": "닫기",
   "app_feature_badge_coming_soon_label": "출시 예정",

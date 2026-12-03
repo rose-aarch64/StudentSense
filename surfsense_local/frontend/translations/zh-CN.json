@@ -128,6 +128,8 @@
   "app_bootstrap_retry_button": "重试",
   "app_bootstrap_start_failed_title": "SurfSense 无法启动",
   "app_bootstrap_unexpected_error": "发生了意外错误",
+  "app_detail_panel_fullscreen_aria": "全屏",
+  "app_detail_panel_fullscreen_exit_aria": "退出全屏",
   "app_dialog_close_aria": "关闭",
   "app_dialog_footer_close_button": "关闭",
   "app_feature_badge_coming_soon_label": "即将推出",
