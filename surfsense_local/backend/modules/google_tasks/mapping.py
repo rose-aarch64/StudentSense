@@ -71,6 +71,14 @@ def google_body(task: dict) -> dict:
     }
 
 
+def completed_at(task: dict, now: datetime) -> datetime:
+    """When Google says a task was completed, or `now` when it names no time."""
+    completed = task.get("completed")
+    if completed:
+        return datetime.fromisoformat(completed).astimezone(UTC)
+    return now
+
+
 def todo_fields(task: dict, now: datetime) -> dict | None:
     """What a new to-do takes from a Google task, or None while its title is blank."""
     title = (task.get("title") or "").strip()
@@ -78,15 +86,10 @@ def todo_fields(task: dict, now: datetime) -> dict | None:
         return None
     notes_text = task.get("notes") or ""
     done = task.get("status") == "completed"
-    completed = task.get("completed")
     return {
         "title": title[:TITLE_MAX],
         # A blank description is refused by the route, so a blank note is none.
         "description": notes_text[:DESCRIPTION_MAX] if notes_text.strip() else None,
         "due_at": due_at_from(task.get("due")),
-        "done_at": (
-            datetime.fromisoformat(completed).astimezone(UTC) if completed else now
-        )
-        if done
-        else None,
+        "done_at": completed_at(task, now) if done else None,
     }
