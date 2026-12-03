@@ -374,6 +374,8 @@
   "dashboard_right_panel_resize_aria": "Cambiar el tamaño del panel derecho",
   "dashboard_right_panel_show_aria": "Mostrar el panel derecho",
   "dashboard_right_panel_show_tooltip": "Mostrar el panel derecho",
+  "dashboard_right_panel_studio_collapse_aria": "Contraer Studio",
+  "dashboard_right_panel_studio_expand_aria": "Expandir Studio",
   "dashboard_sidebar_chats_button": "Chats",
   "dashboard_sidebar_chats_needs_approval_aria": "Chats, {count, plural, one {# respuesta espera tu permiso} many {# respuestas esperan tu permiso} other {# respuestas esperan tu permiso}}",
   "dashboard_sidebar_chats_running_aria": "Chats, {count, plural, one {# respuesta en curso} many {# respuestas en curso} other {# respuestas en curso}}",

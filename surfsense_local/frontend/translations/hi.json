@@ -374,6 +374,8 @@
   "dashboard_right_panel_resize_aria": "दाएं पैनल का आकार बदलें",
   "dashboard_right_panel_show_aria": "दायां पैनल दिखाएं",
   "dashboard_right_panel_show_tooltip": "दायां पैनल दिखाएं",
+  "dashboard_right_panel_studio_collapse_aria": "Studio समेटें",
+  "dashboard_right_panel_studio_expand_aria": "Studio फैलाएं",
   "dashboard_sidebar_chats_button": "चैट",
   "dashboard_sidebar_chats_needs_approval_aria": "चैट, {count, plural, one {# जवाब आपकी अनुमति का इंतज़ार कर रहा है} other {# जवाब आपकी अनुमति का इंतज़ार कर रहे हैं}}",
   "dashboard_sidebar_chats_running_aria": "चैट, {count, plural, one {# जवाब लिखा जा रहा है} other {# जवाब लिखे जा रहे हैं}}",

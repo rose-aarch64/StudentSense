@@ -374,6 +374,8 @@
   "dashboard_right_panel_resize_aria": "调整右侧面板宽度",
   "dashboard_right_panel_show_aria": "显示右侧面板",
   "dashboard_right_panel_show_tooltip": "显示右侧面板",
+  "dashboard_right_panel_studio_collapse_aria": "收起 Studio",
+  "dashboard_right_panel_studio_expand_aria": "展开 Studio",
   "dashboard_sidebar_chats_button": "对话",
   "dashboard_sidebar_chats_needs_approval_aria": "对话，{count, plural, other {# 条回复等待你的批准}}",
   "dashboard_sidebar_chats_running_aria": "对话，{count, plural, other {# 条回复正在生成}}",

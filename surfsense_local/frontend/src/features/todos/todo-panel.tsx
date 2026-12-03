@@ -1,13 +1,12 @@
 import { useState, type ReactNode } from "react"
 
-import { Button } from "@/components/ui/button"
 import { ColumnHeader } from "@/components/ui/column-header"
-import { ChevronDownIcon } from "@/components/ui/icons"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   readTodoPanelOpen,
   writeTodoPanelOpen,
 } from "@/features/dashboard/chrome-prefs"
+import { PanelCollapseButton } from "@/features/dashboard/panel-collapse-button"
 import { intl } from "@/i18n/intl"
 import { cn } from "@/lib/utils"
 
@@ -39,26 +38,18 @@ export function TodoPanel({ toggle }: { toggle?: ReactNode }) {
           {title}
         </h2>
         <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-expanded={open}
-            aria-label={
-              open
-                ? intl.formatMessage({
-                    id: "todos_panel_collapse_aria",
-                    defaultMessage: "Collapse to-do",
-                  })
-                : intl.formatMessage({
-                    id: "todos_panel_expand_aria",
-                    defaultMessage: "Expand to-do",
-                  })
-            }
-            onClick={flip}
-          >
-            <ChevronDownIcon className={cn(!open && "-rotate-90")} />
-          </Button>
+          <PanelCollapseButton
+            open={open}
+            collapseLabel={intl.formatMessage({
+              id: "todos_panel_collapse_aria",
+              defaultMessage: "Collapse to-do",
+            })}
+            expandLabel={intl.formatMessage({
+              id: "todos_panel_expand_aria",
+              defaultMessage: "Expand to-do",
+            })}
+            onToggle={flip}
+          />
           {/* Last, where the corner toggle is pinned over this line's end. */}
           {toggle}
         </div>

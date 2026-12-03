@@ -1,13 +1,64 @@
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { cleanup, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 
 import { render } from "@/test-utils"
 
+import { readStudioPanelOpen } from "./chrome-prefs"
 import { RightPanel } from "./right-panel"
+
+beforeEach(() => localStorage.clear())
 
 afterEach(cleanup)
 
+function withTodos() {
+  return (
+    <RightPanel
+      inspect={null}
+      todos={<p>to-do panel</p>}
+      studio={<p>format cards</p>}
+      artifacts={<p>artifact list</p>}
+    />
+  )
+}
+
 describe("the right panel", () => {
+  it("folds Studio to its heading from an arrow, leaving the to-do panel, and remembers it", async () => {
+    const user = userEvent.setup()
+    render(withTodos())
+
+    await user.click(screen.getByRole("button", { name: "Collapse Studio" }))
+
+    expect(screen.queryByText("format cards")).toBeNull()
+    expect(screen.queryByText("artifact list")).toBeNull()
+    expect(screen.getByRole("heading", { name: "Studio" })).toBeTruthy()
+    expect(screen.getByText("to-do panel")).toBeTruthy()
+    expect(readStudioPanelOpen()).toBe(false)
+
+    cleanup()
+    render(withTodos())
+
+    expect(screen.getByRole("button", { name: "Expand Studio" })).toBeTruthy()
+    expect(screen.queryByText("format cards")).toBeNull()
+  })
+
+  it("brings Studio back from its heading", async () => {
+    const user = userEvent.setup()
+    render(withTodos())
+    await user.click(screen.getByRole("button", { name: "Collapse Studio" }))
+
+    await user.click(screen.getByRole("button", { name: "Expand Studio" }))
+
+    expect(screen.getByText("format cards")).toBeTruthy()
+    expect(screen.getByText("artifact list")).toBeTruthy()
+  })
+
+  it("offers no fold where there is no to-do panel to share the column", () => {
+    render(<RightPanel inspect={null} studio={null} artifacts={null} />)
+
+    expect(screen.queryByRole("button", { name: "Collapse Studio" })).toBeNull()
+  })
+
   it("puts the toggle on Studio's heading line", () => {
     render(
       <RightPanel

@@ -374,6 +374,8 @@
   "dashboard_right_panel_resize_aria": "Изменить ширину правой панели",
   "dashboard_right_panel_show_aria": "Показать правую панель",
   "dashboard_right_panel_show_tooltip": "Показать правую панель",
+  "dashboard_right_panel_studio_collapse_aria": "Свернуть Studio",
+  "dashboard_right_panel_studio_expand_aria": "Развернуть Studio",
   "dashboard_sidebar_chats_button": "Чаты",
   "dashboard_sidebar_chats_needs_approval_aria": "Чаты, {count, plural, one {# ответ ждёт вашего разрешения} few {# ответа ждут вашего разрешения} many {# ответов ждут вашего разрешения} other {# ответа ждут вашего разрешения}}",
   "dashboard_sidebar_chats_running_aria": "Чаты, {count, plural, one {пишется # ответ} few {пишутся # ответа} many {пишутся # ответов} other {пишутся # ответа}}",

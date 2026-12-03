@@ -374,6 +374,8 @@
   "dashboard_right_panel_resize_aria": "Größe des rechten Bereichs ändern",
   "dashboard_right_panel_show_aria": "Rechten Bereich einblenden",
   "dashboard_right_panel_show_tooltip": "Rechten Bereich einblenden",
+  "dashboard_right_panel_studio_collapse_aria": "Studio einklappen",
+  "dashboard_right_panel_studio_expand_aria": "Studio ausklappen",
   "dashboard_sidebar_chats_button": "Chats",
   "dashboard_sidebar_chats_needs_approval_aria": "Chats, {count, plural, one {# Antwort wartet} other {# Antworten warten}} auf deine Erlaubnis",
   "dashboard_sidebar_chats_running_aria": "Chats, {count, plural, one {# Antwort wird} other {# Antworten werden}} geschrieben",

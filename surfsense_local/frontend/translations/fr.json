@@ -374,6 +374,8 @@
   "dashboard_right_panel_resize_aria": "Redimensionner le panneau de droite",
   "dashboard_right_panel_show_aria": "Afficher le panneau de droite",
   "dashboard_right_panel_show_tooltip": "Afficher le panneau de droite",
+  "dashboard_right_panel_studio_collapse_aria": "Replier Studio",
+  "dashboard_right_panel_studio_expand_aria": "Déplier Studio",
   "dashboard_sidebar_chats_button": "Chats",
   "dashboard_sidebar_chats_needs_approval_aria": "Chats, {count, plural, one {# réponse en attente de votre autorisation} many {# réponses en attente de votre autorisation} other {# réponses en attente de votre autorisation}}",
   "dashboard_sidebar_chats_running_aria": "Chats, {count, plural, one {# réponse en cours de rédaction} many {# réponses en cours de rédaction} other {# réponses en cours de rédaction}}",

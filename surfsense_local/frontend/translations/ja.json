@@ -374,6 +374,8 @@
   "dashboard_right_panel_resize_aria": "右パネルのサイズを変更",
   "dashboard_right_panel_show_aria": "右パネルを表示",
   "dashboard_right_panel_show_tooltip": "右パネルを表示",
+  "dashboard_right_panel_studio_collapse_aria": "Studioを折りたたむ",
+  "dashboard_right_panel_studio_expand_aria": "Studioを展開",
   "dashboard_sidebar_chats_button": "チャット一覧",
   "dashboard_sidebar_chats_needs_approval_aria": "チャット一覧、{count, plural, other {#件の返信が承認待ち}}",
   "dashboard_sidebar_chats_running_aria": "チャット一覧、{count, plural, other {#件の返信を作成中}}",

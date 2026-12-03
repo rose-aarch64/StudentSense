@@ -374,6 +374,8 @@
   "dashboard_right_panel_resize_aria": "Redimensionar painel direito",
   "dashboard_right_panel_show_aria": "Mostrar painel direito",
   "dashboard_right_panel_show_tooltip": "Mostrar painel direito",
+  "dashboard_right_panel_studio_collapse_aria": "Recolher Studio",
+  "dashboard_right_panel_studio_expand_aria": "Expandir Studio",
   "dashboard_sidebar_chats_button": "Chats",
   "dashboard_sidebar_chats_needs_approval_aria": "Chats, {count, plural, one {# resposta aguardando sua permissão} many {# respostas aguardando sua permissão} other {# respostas aguardando sua permissão}}",
   "dashboard_sidebar_chats_running_aria": "Chats, {count, plural, one {# resposta sendo escrita} many {# respostas sendo escritas} other {# respostas sendo escritas}}",

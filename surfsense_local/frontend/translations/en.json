@@ -374,6 +374,8 @@
   "dashboard_right_panel_resize_aria": "Resize right panel",
   "dashboard_right_panel_show_aria": "Show right panel",
   "dashboard_right_panel_show_tooltip": "Show right panel",
+  "dashboard_right_panel_studio_collapse_aria": "Collapse Studio",
+  "dashboard_right_panel_studio_expand_aria": "Expand Studio",
   "dashboard_sidebar_chats_button": "Chats",
   "dashboard_sidebar_chats_needs_approval_aria": "Chats, {count, plural, one {# reply} other {# replies}} waiting for your approval",
   "dashboard_sidebar_chats_running_aria": "Chats, {count, plural, one {# reply} other {# replies}} being written",

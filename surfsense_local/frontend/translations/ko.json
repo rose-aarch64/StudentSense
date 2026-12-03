@@ -374,6 +374,8 @@
   "dashboard_right_panel_resize_aria": "오른쪽 패널 크기 조절",
   "dashboard_right_panel_show_aria": "오른쪽 패널 표시",
   "dashboard_right_panel_show_tooltip": "오른쪽 패널 표시",
+  "dashboard_right_panel_studio_collapse_aria": "Studio 접기",
+  "dashboard_right_panel_studio_expand_aria": "Studio 펼치기",
   "dashboard_sidebar_chats_button": "채팅",
   "dashboard_sidebar_chats_needs_approval_aria": "채팅, {count, plural, other {답변 #개 승인 대기 중}}",
   "dashboard_sidebar_chats_running_aria": "채팅, {count, plural, other {답변 #개 작성 중}}",
