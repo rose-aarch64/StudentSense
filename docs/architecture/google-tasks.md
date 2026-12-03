@@ -8,7 +8,7 @@ SurfSense copies the to-do list into a Google Tasks list named `SurfSense`, so t
 
 ## Tables
 
-`google_tasks_connection`, one row, and `google_task_links` ([data model](data-model.md#google_tasks_connection)). The connection holds the user's OAuth client, the encrypted refresh token once signed in, the id of the Google list, whether the timed push is on, and how the last pass went. A link names the Google task a to-do became, with a hash of what was last sent. A link has no foreign key to `todos`: a deleted to-do leaves its link, so the next pass can delete the Google task.
+`google_tasks_connection`, one row, and `google_task_links` ([data model](data-model.md#google_tasks_connection)). The connection holds the user's OAuth client, the encrypted refresh token once signed in, the id of the Google list, whether the timed push is on, and how the last pass went. A link names the Google task a to-do became, with a hash of what was last sent. A link has no foreign key to `todos`: a deleted to-do leaves its link, so the next pass can delete the Google task. That only works because a to-do's id is never reused ([data model](data-model.md#todos)): with a plain integer key SQLite handed the newest deleted id to the next to-do, which then collided with, or inherited, the old link.
 
 ## Signing in
 
@@ -85,7 +85,9 @@ Nothing else a Google task holds comes back: a title, date or notes edit to a ta
 - Only done state and new tasks come back. A title, date or notes edit, or a deletion, made in Google is not read back, and a task the user deletes in Google comes back only when its to-do changes here.
 - A task made in Google has no workspace, subject or priority, and a subtask arrives flat. A task with a blank title waits for one.
 - Google keeps no time of day, so a due time of 11:59 PM becomes the date, and a task made in Google gets 11:59 PM.
-- Connecting again matches the tasks already in the list to the to-dos by title and due date. Two to-dos with the same title and date can pair the wrong way round, which does no harm. A list the user made by hand and named `SurfSense` has its tasks imported as to-dos.
+- Connecting again matches the tasks already in the list to the to-dos by title and due date, and only by those. Two to-dos with the same title and date can pair the wrong way round, which does no harm. A to-do deleted while disconnected comes back from Google, and one whose title or date was edited while disconnected ends up on both sides. A list the user made by hand and named `SurfSense` has its tasks imported as to-dos.
+- A tick made in Google in the seconds between the read and the push can be overwritten, when that to-do also has an edit waiting to push, since the push sends the whole body.
+- A title edited in Google normally survives until the to-do changes here, but one that arrives together with a tick is pushed back at once.
 - A phone untick of a Canvas to-do can be re-ticked by the next Canvas sync ([Canvas](canvas.md)).
 - Not verified against live Google: that a task made or ticked in the phone's Tasks app comes back with the fields above, and that `showHidden` returns a ticked one. The reference says so.
 - In Docker, the sign-in finishes only in a browser on the host (`localhost` or `127.0.0.1`), since Google accepts a loopback address and no LAN name for a Desktop client. A paste-back, as ChatGPT has, is not built.

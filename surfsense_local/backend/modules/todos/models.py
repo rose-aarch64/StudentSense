@@ -24,6 +24,9 @@ class Todo(Base):
         # How a sync finds the task it made; NULL keys, the manual tasks, may repeat.
         UniqueConstraint("source", "source_key"),
         Index("todos_workspace", "workspace_id"),
+        # A deleted to-do's id is never handed out again: a Google Tasks link names
+        # a to-do by id and can outlive it.
+        {"sqlite_autoincrement": True},
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

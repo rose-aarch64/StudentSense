@@ -140,6 +140,49 @@ def test_disconnecting_and_connecting_again_makes_no_duplicates_in_google_or_her
 
 
 @signed_in_and_allowed
+def test_a_task_added_on_the_phone_after_the_newest_to_do_was_deleted_does_not_stall_the_sync(
+    factory: Factory, google: FakeGoogle
+) -> None:
+    """The newest to-do's id used to be handed to the next to-do, onto its old link."""
+    add_todo(factory, "Kept")
+    newest = add_todo(factory, "Newest")
+    run(factory, google)
+    delete_todo(factory, newest)
+    (list_id,) = google.tasks
+    google.add_task(list_id, title="From the phone")
+
+    result = run(factory, google)
+
+    assert result.error is None
+    titles = [todo.title for todo in all_todos(factory)]
+    assert titles == ["Kept", "From the phone"]
+    assert all(todo.id != newest for todo in all_todos(factory))
+    assert len(google.tasks[list_id]) == 2
+
+
+@signed_in_and_allowed
+def test_a_tick_on_a_deleted_to_dos_task_does_not_tick_an_unrelated_new_to_do(
+    factory: Factory, google: FakeGoogle
+) -> None:
+    add_todo(factory, "Kept")
+    newest = add_todo(factory, "Newest")
+    run(factory, google)
+    newest_task = links(factory)[newest].google_task_id
+    delete_todo(factory, newest)
+    google.set_status(newest_task, "completed")
+    unrelated = add_todo(factory, "Unrelated")
+
+    result = run(factory, google)
+
+    assert result.error is None
+    assert unrelated != newest
+    by_title = {todo.title: todo for todo in all_todos(factory)}
+    assert by_title["Unrelated"].done_at is None
+    (list_id,) = google.tasks
+    assert newest_task not in google.tasks[list_id]
+
+
+@signed_in_and_allowed
 def test_a_list_longer_than_one_page_is_read_in_full(
     factory: Factory, google: FakeGoogle
 ) -> None:

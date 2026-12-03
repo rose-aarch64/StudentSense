@@ -16,7 +16,8 @@ ADR 0096 copied the to-do list to Google Tasks and never read it back, so a task
 - **A link remembers what Google last showed** (`google_done`), so a change in Google is told from one made here.
 - **SurfSense wins.** A tick is adopted only when the to-do still matches what Google last showed. Every other field keeps pushing as before.
 - **A new to-do is an ordinary one.** It has no workspace, subject or non-default priority, its due date is 11:59 PM on the task's date in the board's zone, and its title and notes are cut to what the to-do route allows.
-- **Connecting again matches before it creates.** Unlinked tasks and unlinked to-dos of the same title and due date are paired one to one, so nothing is made twice on either side. This closes the duplicate gap ADR 0096 left.
+- **Connecting again matches before it creates.** Unlinked tasks and unlinked to-dos of the same title and due date are paired one to one, so what still matches is not made twice on either side. This closes most of the duplicate gap ADR 0096 left; a to-do changed or deleted while disconnected can still come back or be repeated.
+- **A to-do's id is never reused** (`AUTOINCREMENT`, revision 0046). A link names a to-do by id and can outlive it, and SQLite would otherwise hand the newest deleted id to the next to-do, stalling the sync or moving the link onto an unrelated to-do. The review of this change found it.
 
 ## Alternatives rejected
 

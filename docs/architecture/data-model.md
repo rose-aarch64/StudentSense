@@ -207,7 +207,7 @@ From `0037`. A task with a due date and a done time ([`todos.md`](todos.md)).
 
 | Column | Notes |
 |---|---|
-| `id`, `created_at`, `updated_at` | |
+| `id`, `created_at`, `updated_at` | `id` is `AUTOINCREMENT` from `0046`: a deleted to-do's id is never handed out again, since a Google Tasks link names a to-do by id and can outlive it |
 | `workspace_id` | foreign key to `workspaces`, cascading, nullable: a task about no class has none; indexed by `todos_workspace` |
 | `title` | 1 to 500 characters after trimming |
 | `subject`, `description` | nullable text, from `0042`: a label to group tasks by, and longer notes |
@@ -506,7 +506,8 @@ erDiagram
 | `0042` | `0042_todo_subject_priority_description.py` | `todos.subject`, `priority` and `description`, added in place; downgrading drops them |
 | `0043` | `0043_workspace_hidden.py` | `workspaces.hidden`, added in place; downgrading drops it |
 | `0044` | `0044_google_tasks.py` | `google_tasks_connection`, one row, and `google_task_links`, with no foreign key to `todos`; downgrading drops both |
-| `0045` | `0045_google_done.py` | `google_task_links.google_done`, added in place and backfilled from each to-do's done state; downgrading drops it and keeps the links |
+| `0045` | `0045_google_done.py` | `google_task_links.google_done`, added in place and backfilled from what each link's hash says Google last received, null when the hash matches neither state or the to-do is gone; downgrading drops it and keeps the links |
+| `0046` | `0046_todos_autoincrement.py` | `todos` rebuilt in batch mode with `AUTOINCREMENT`, its sequence started above the highest to-do id and the highest id a Google Tasks link names; nothing references `todos`, so the rebuild cascades nowhere; downgrading rebuilds it without |
 
 - Before the API applies a pending revision to an existing database, `upgrade_to_head` writes a `VACUUM INTO` copy to `<data>/backups/<from>-<to>.db` (via `.partial`, renamed once complete) and keeps the newest two ([`migration_snapshot.py`](../../surfsense_local/backend/shared/migration_snapshot.py)). A new database or one at head writes none. If the copy fails, nothing migrates and the API start fails with the reason. To restore: quit SurfSense, replace `surfsense.db` with the snapshot, and start the app.
 - Migrations run on every API start and are idempotent. Autogenerate is off: it renders a rename as a drop plus an add, which deletes a column's data silently, and `env.py` carries no `target_metadata`, so it cannot be used by accident.
