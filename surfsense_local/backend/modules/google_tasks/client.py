@@ -154,6 +154,23 @@ class TasksClient:
                 return None
             params = {"pageToken": page["nextPageToken"]}
 
+    def list_tasks(self, list_id: str) -> list[dict]:
+        """Every task of the list, as Google returns them, following every page.
+
+        A task ticked in Google's own apps is returned only with `showHidden`, so
+        both flags are set. A task deleted in Google is not returned.
+        """
+        params = {"showCompleted": "true", "showHidden": "true", "maxResults": "100"}
+        tasks: list[dict] = []
+        while True:
+            page = _send(
+                self._http, "GET", f"/lists/{list_id}/tasks", params=params
+            ).json()
+            tasks.extend(page.get("items", []))
+            if "nextPageToken" not in page:
+                return tasks
+            params = {**params, "pageToken": page["nextPageToken"]}
+
     def list_exists(self, list_id: str) -> bool:
         """Whether Google still has the list: the user may have deleted it.
 

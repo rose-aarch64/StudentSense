@@ -73,6 +73,47 @@ def test_create_list_returns_the_new_id() -> None:
         assert client.create_list("SurfSense") == "L1"
 
 
+def test_list_tasks_asks_for_completed_and_hidden_tasks_100_at_a_time() -> None:
+    """A task ticked in Google's own apps comes back only with `showHidden`."""
+    seen: list[dict[str, str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "GET"
+        assert request.url.path.endswith("/lists/L1/tasks")
+        seen.append(dict(request.url.params))
+        return _answer(200, {"items": []})
+
+    with _client(handler) as client:
+        client.list_tasks("L1")
+
+    assert seen == [{"showCompleted": "true", "showHidden": "true", "maxResults": "100"}]
+
+
+def test_list_tasks_follows_pages_and_returns_every_task() -> None:
+    pages = {
+        None: {"items": [{"id": "a"}, {"id": "b"}], "nextPageToken": "t2"},
+        "t2": {"items": [{"id": "c"}]},
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return _answer(200, pages[request.url.params.get("pageToken")])
+
+    with _client(handler) as client:
+        assert [task["id"] for task in client.list_tasks("L1")] == ["a", "b", "c"]
+
+
+def test_list_tasks_returns_an_empty_list_for_a_list_with_no_items() -> None:
+    with _client(lambda request: _answer(200, {})) as client:
+        assert client.list_tasks("L1") == []
+
+
+def test_list_tasks_404_is_not_found() -> None:
+    with _client(lambda request: _answer(404)) as client, pytest.raises(
+        GoogleNotFoundError
+    ):
+        client.list_tasks("L1")
+
+
 def test_insert_leaves_out_absent_fields() -> None:
     sent: list[dict] = []
 
