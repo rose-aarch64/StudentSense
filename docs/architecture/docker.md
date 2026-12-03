@@ -173,6 +173,8 @@ The hosted page at `plugins.surfsense.com/oauth/callback` stays loopback-only: f
 
 **ChatGPT** signs in as OpenAI's client, which documents only a loopback redirect ([ChatGPT subscription](chatgpt-subscription.md)). The redirect is `http://127.0.0.1:<the published port>/callback`, which Caddy routes to the API's listener on its fixed port, one sign-in at a time. On the host that lands. On another device it reaches nothing, so the dialog asks for the address the failed tab ended on, and `POST /llm/connections/chatgpt/sign-in/{flow_id}/callback` hands its query to the waiting flow; the route answers only in the container. An SSH tunnel (`ssh -L 4929:localhost:4929 <server>`) makes any remote browser a loopback one, where every sign-in is automatic.
 
+**Google Tasks** signs in as the user's own Desktop OAuth client, whose redirect Google takes only on loopback, as ChatGPT's does: `http://127.0.0.1:<the published port>/google-tasks/callback`, which Caddy routes to the API. On the host that lands. From another device it reaches nothing, and no paste-back is built, so the user signs in from a browser on the host ([Google Tasks](google-tasks.md#signing-in)).
+
 ## Data and license
 
 - `/data` holds what `~/.surfsense` holds: `surfsense.db`, `huey.db`, `secret`, `access.json`, `models/`, `embeddings/`, `images/`, `audio/`, `agent/`, `data/workspaces/`, `plugins/`, `plugin-registry/`, `job-packs/`, `imports/`, `backups/`, `runtime/office/`, and `home/`. Backing up is copying the volume.
@@ -281,4 +283,5 @@ The image releases with the desktop app: one version, `surfsense_local/VERSION`,
 - Until `dev` reaches `main` and a release moves `latest`, the one-line commands answer 404.
 - CPU only, and `linux/amd64` only; the CUDA variant and arm64 are the [GPU proposal](../proposals/docker-gpu.md).
 - A plugin whose provider takes only SurfSense's hosted client document cannot finish a sign-in from another device on a LAN name: the hosted page forwards to loopback only, and a paste-back through it is not built. The user's own app works.
+- Google Tasks cannot finish its sign-in from another device on a LAN name: Google takes a loopback redirect only, and a paste-back is not built ([Google Tasks](google-tasks.md#known-gaps)).
 - Not verified against the real services: whether OpenAI accepts a non-loopback HTTPS redirect for ChatGPT, which would replace the paste-back; whether Notion's dynamic registration accepts a LAN HTTPS redirect; the hosted page's forward end to end, which no test exercises ([plugins](plugins.md#known-gaps)).

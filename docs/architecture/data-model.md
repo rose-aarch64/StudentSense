@@ -231,6 +231,33 @@ From `0038`. One row, as `web_search_settings` is: the school's Canvas and the t
 | `refresh_error` | from `0041`, nullable: the code of how the last pass failed, cleared by a success or by connecting again |
 | `created_at`, `updated_at` | |
 
+### `google_tasks_connection`
+
+From `0044`. One row: the user's own Google OAuth client and the sign-in that copies the to-do list ([`google-tasks.md`](google-tasks.md)).
+
+| Column | Notes |
+|---|---|
+| `id` | primary key, always 1 |
+| `client_id` | the OAuth client's ID |
+| `client_secret_ciphertext` | the client secret, encrypted with the install's secret as a provider's key is |
+| `refresh_token_ciphertext` | nullable, encrypted: null until a sign-in finishes |
+| `list_id` | nullable: Google's id of the list named `SurfSense` |
+| `auto_push` | boolean, off by default, turned on when a sign-in finishes: whether the timer may copy with nobody there |
+| `pushed_at` | nullable: when the last pass succeeded |
+| `push_error` | nullable: the code of how the last pass failed, cleared by a success |
+| `created_at`, `updated_at` | |
+
+### `google_task_links`
+
+From `0044`. Which Google task a to-do became.
+
+| Column | Notes |
+|---|---|
+| `todo_id` | primary key, the to-do's id, with no foreign key: a deleted to-do leaves its link so the next pass can delete the Google task |
+| `google_task_id` | Google's id of the task |
+| `content_hash` | SHA-256 of the title, notes, due date and status last sent, so an unchanged to-do sends nothing |
+| `updated_at` | |
+
 ### `canvas_links`
 
 From `0039`. Which local row each Canvas item became, so a sync finds it by id ([`canvas.md`](canvas.md#what-is-made-and-found-again)).
@@ -477,6 +504,7 @@ erDiagram
 | `0041` | `0041_canvas_auto_refresh.py` | `canvas_connection.auto_refresh`, `refreshed_at` and `refresh_error`, added with `ALTER TABLE ADD COLUMN` and dropped in place; downgrading keeps the connection |
 | `0042` | `0042_todo_subject_priority_description.py` | `todos.subject`, `priority` and `description`, added in place; downgrading drops them |
 | `0043` | `0043_workspace_hidden.py` | `workspaces.hidden`, added in place; downgrading drops it |
+| `0044` | `0044_google_tasks.py` | `google_tasks_connection`, one row, and `google_task_links`, with no foreign key to `todos`; downgrading drops both |
 
 - Before the API applies a pending revision to an existing database, `upgrade_to_head` writes a `VACUUM INTO` copy to `<data>/backups/<from>-<to>.db` (via `.partial`, renamed once complete) and keeps the newest two ([`migration_snapshot.py`](../../surfsense_local/backend/shared/migration_snapshot.py)). A new database or one at head writes none. If the copy fails, nothing migrates and the API start fails with the reason. To restore: quit SurfSense, replace `surfsense.db` with the snapshot, and start the app.
 - Migrations run on every API start and are idempotent. Autogenerate is off: it renders a rename as a drop plus an add, which deletes a column's data silently, and `env.py` carries no `target_metadata`, so it cannot be used by accident.

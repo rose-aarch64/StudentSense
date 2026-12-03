@@ -1,6 +1,6 @@
 # To-do list
 
-A list of tasks with a due date and a checkbox, across every workspace. The user writes tasks, and [Canvas](canvas.md) makes one for each assignment. The list is a dialog the sidebar's To-do row opens, and its routes are `/todos`.
+A list of tasks with a due date and a checkbox, across every workspace. The user writes tasks, and [Canvas](canvas.md) makes one for each assignment. [Google Tasks](google-tasks.md) can copy the list to a phone. The list is a dialog the sidebar's To-do row opens, and its routes are `/todos`.
 
 **Code:** [`surfsense_local/backend/modules/todos/`](../../surfsense_local/backend/modules/todos/), [`alembic/versions/0037_todos.py`](../../surfsense_local/backend/alembic/versions/0037_todos.py), [`surfsense_local/frontend/src/features/todos/`](../../surfsense_local/frontend/src/features/todos/), [`sidebar-footer.tsx`](../../surfsense_local/frontend/src/features/dashboard/sidebar-footer.tsx)
 

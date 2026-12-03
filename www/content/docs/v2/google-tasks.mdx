@@ -1,0 +1,62 @@
+---
+title: Google Tasks
+description: See your to-do list in the Tasks widget on your Android phone
+---
+
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+SurfSense can copy your [to-do list](/docs/v2/workspaces) into Google Tasks, so the Tasks widget on your Android phone's home screen shows it. The copy goes one way. SurfSense writes to Google Tasks and never reads from it, so a task you tick or edit in Google Tasks does not change here.
+
+It needs a Google account and a free OAuth client from your own Google Cloud project. SurfSense has no client of its own, so you share nothing with anyone else.
+
+## What is copied
+
+Each task's title, due date, notes and whether it is done. The notes hold the subject, the priority when it is not medium, and the description. Everything goes into a list named SurfSense. Your other Google lists are never touched.
+
+Google keeps only the date of a due time. A task due at 11:59 PM shows on that day with no time.
+
+## Set it up
+
+<Steps>
+<Step>
+
+In Google Cloud, create an OAuth client of type Desktop app. Turn on the Google Tasks API, and add the scope `https://www.googleapis.com/auth/tasks` to the consent screen.
+
+</Step>
+<Step>
+
+Publish the app. An app left in Testing signs you out every 7 days.
+
+</Step>
+<Step>
+
+Open **Settings › Google Tasks**. Enter the **OAuth client ID** and **OAuth client secret**, then select **Save client**. They are stored encrypted on your computer.
+
+</Step>
+<Step>
+
+Select **Sign in to Google**. SurfSense asks "Allow SurfSense to use your Google Tasks?" before it reaches Google. Allow it, finish signing in in your browser, and come back to SurfSense.
+
+</Step>
+<Step>
+
+On your phone, add the Tasks widget to the home screen and pick the list SurfSense.
+
+</Step>
+</Steps>
+
+## Keeping it current
+
+**Keep Google Tasks up to date** turns on when you sign in. It copies your list every 15 minutes while SurfSense is running. Select **Sync now** to copy right away. The panel shows when the last copy worked, or why it did not.
+
+## Disconnecting
+
+**Disconnect** forgets your sign-in and the saved client. It leaves the SurfSense list in Google. Delete that list in Google Tasks before you connect again, or each task appears twice.
+
+## If you run SurfSense in Docker
+
+Sign in from a browser on the computer that runs the container. Google accepts only that address for this kind of client, so another device on your network cannot finish the sign-in.
+
+## What Google gets
+
+The sign-in and the copy use `accounts.google.com`, `oauth2.googleapis.com` and `tasks.googleapis.com`. You can turn them off any time in **Settings › Network**. See [Privacy](/docs/v2/privacy).
