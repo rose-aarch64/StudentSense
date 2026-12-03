@@ -4,6 +4,7 @@ import httpx
 import pytest
 
 from modules.google_tasks.client import (
+    GoogleApiDisabledError,
     GoogleNotFoundError,
     GoogleRateLimitedError,
     GoogleRefusedError,
@@ -98,6 +99,27 @@ def test_patch_sends_null_to_clear_a_field_and_clears_completed_when_reopening()
     with _client(handler) as client:
         client.patch("L1", "T1", body)
     assert sent == [{**body, "completed": None}]
+
+
+def test_patching_a_task_google_soft_deleted_is_not_found() -> None:
+    """Google answers 200 with `deleted: true` for a task the user deleted."""
+    answer = _answer(200, {"id": "T1", "deleted": True})
+    with _client(lambda request: answer) as client, pytest.raises(GoogleNotFoundError):
+        client.patch("L1", "T1", {"title": "Lab", "status": "needsAction"})
+
+
+def test_list_exists_is_false_when_google_calls_the_id_a_bad_request() -> None:
+    """A list id from another Google account may be answered 400, not 404."""
+    with _client(lambda request: _answer(400)) as client:
+        assert client.list_exists("L1") is False
+
+
+def test_the_tasks_api_being_off_is_its_own_error() -> None:
+    body = {"error": {"errors": [{"reason": "accessNotConfigured"}]}}
+    with _client(lambda request: _answer(403, body)) as client, pytest.raises(
+        GoogleApiDisabledError
+    ):
+        client.find_list("SurfSense")
 
 
 def test_delete_uses_the_task_path() -> None:

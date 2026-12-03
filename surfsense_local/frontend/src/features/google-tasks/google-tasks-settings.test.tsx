@@ -172,6 +172,24 @@ describe("Google Tasks settings", () => {
     expect(await screen.findByText(/signs you out every 7 days/)).toBeTruthy()
   })
 
+  it("says the Tasks API is off in Google Cloud, not that the sign-in failed", async () => {
+    stubGoogleTasks(
+      world({
+        clientId: "cid",
+        signedIn: true,
+        autoPush: true,
+        pushError: "google_api_disabled",
+      })
+    )
+
+    render(<GoogleTasksSettings />)
+
+    expect(
+      await screen.findByText(/Google Tasks API is not turned on/)
+    ).toBeTruthy()
+    expect(screen.queryByText(/signs you out every 7 days/)).toBeNull()
+  })
+
   it("Sync now copies, says how many, and reloads the status", async () => {
     const fetches = stubGoogleTasks(world({ clientId: "cid", signedIn: true }))
     const user = userEvent.setup()

@@ -5,6 +5,8 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 TASKS_URL = "https://tasks.googleapis.com/tasks/v1"
 # Not in the Tasks reference; these are Google's standard quota reasons.
 _RATE_REASONS = {"rateLimitExceeded", "userRateLimitExceeded", "quotaExceeded"}
+# Likewise: what Google answers when the API was never turned on for the project.
+_API_OFF_REASONS = {"accessNotConfigured", "SERVICE_DISABLED"}
 
 
 class GoogleRefusedError(Exception):
@@ -13,6 +15,10 @@ class GoogleRefusedError(Exception):
 
 class GoogleRateLimitedError(Exception):
     """Google asked us to slow down."""
+
+
+class GoogleApiDisabledError(Exception):
+    """The Tasks API is not turned on for the user's Google Cloud project."""
 
 
 class GoogleNotFoundError(Exception):
@@ -25,9 +31,10 @@ class GoogleUnreachableError(Exception):
 
 def _reasons(response: httpx.Response) -> set[str]:
     try:
-        errors = response.json()["error"]["errors"]
-        return {error["reason"] for error in errors}
-    except (ValueError, KeyError, TypeError):
+        error = response.json()["error"]
+        reasons = {item["reason"] for item in error.get("errors", [])}
+        return reasons | {item["reason"] for item in error.get("details", [])}
+    except (ValueError, KeyError, TypeError, AttributeError):
         return set()
 
 
@@ -37,6 +44,8 @@ def _check(response: httpx.Response) -> httpx.Response:
         return response
     if status == 429 or (status == 403 and _reasons(response) & _RATE_REASONS):
         raise GoogleRateLimitedError
+    if status == 403 and _reasons(response) & _API_OFF_REASONS:
+        raise GoogleApiDisabledError
     if status in (401, 403):
         raise GoogleRefusedError
     if status == 404:
@@ -146,11 +155,18 @@ class TasksClient:
             params = {"pageToken": page["nextPageToken"]}
 
     def list_exists(self, list_id: str) -> bool:
-        """Whether Google still has the list: the user may have deleted it."""
+        """Whether Google still has the list: the user may have deleted it.
+
+        A list id from another Google account may be answered 404 or 400, and
+        neither is documented, so both mean it is not ours to use.
+        """
         try:
-            _send(self._http, "GET", f"/users/@me/lists/{list_id}")
-        except GoogleNotFoundError:
+            response = self._http.get(f"/users/@me/lists/{list_id}")
+        except httpx.HTTPError as error:
+            raise GoogleUnreachableError(type(error).__name__) from error
+        if response.status_code in (400, 404):
             return False
+        _check(response)
         return True
 
     def create_list(self, title: str) -> str:
@@ -172,7 +188,17 @@ class TasksClient:
         sent = dict(body)
         if sent.get("status") == "needsAction":
             sent["completed"] = None
-        _send(self._http, "PATCH", f"/lists/{list_id}/tasks/{task_id}", json=sent)
+        response = _send(
+            self._http, "PATCH", f"/lists/{list_id}/tasks/{task_id}", json=sent
+        )
+        # Google keeps a task the user deleted and answers 200 with `deleted`
+        # set, so that answer, too, means the task is gone.
+        try:
+            deleted = response.json().get("deleted")
+        except ValueError:
+            deleted = False
+        if deleted:
+            raise GoogleNotFoundError
 
     def delete(self, list_id: str, task_id: str) -> None:
         _send(self._http, "DELETE", f"/lists/{list_id}/tasks/{task_id}")

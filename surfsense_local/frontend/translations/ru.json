@@ -517,6 +517,7 @@
   "google_tasks_client_steps_body": "В Google Cloud создайте клиент OAuth типа «Приложение для компьютера», включите Google Tasks API и добавьте область https://www.googleapis.com/auth/tasks на экран согласия. Приложение в тестовом режиме разлогинивает вас каждые 7 дней, поэтому опубликуйте его. Оба значения хранятся на этом компьютере в зашифрованном виде.",
   "google_tasks_disconnect_button": "Отключить",
   "google_tasks_disconnect_note_body": "При отключении список SurfSense остаётся в Google. Удалите его там, прежде чем подключаться снова, иначе его задачи появятся дважды.",
+  "google_tasks_failure_api_disabled_error": "Google Tasks API не включён в вашем проекте Google Cloud. Включите его там и повторите попытку.",
   "google_tasks_failure_busy_error": "Копирование уже выполняется. Повторите попытку через минуту.",
   "google_tasks_failure_client_missing_error": "Сначала сохраните клиент OAuth.",
   "google_tasks_failure_egress_disabled_error": "Google отключён в разделе «Настройки › Сеть».",

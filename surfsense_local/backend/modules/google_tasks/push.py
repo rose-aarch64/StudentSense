@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from modules.egress.service import EgressDeniedError
 from modules.google_tasks.client import (
+    GoogleApiDisabledError,
     GoogleNotFoundError,
     GoogleRateLimitedError,
     GoogleRefusedError,
@@ -30,6 +31,7 @@ _FAILURES: tuple[tuple[type[Exception], str], ...] = (
     (UnreadableSecretError, "google_token_unreadable"),
     (GoogleRefusedError, "google_token_refused"),
     (GoogleRateLimitedError, "google_rate_limited"),
+    (GoogleApiDisabledError, "google_api_disabled"),
     (GoogleUnreachableError, "google_unreachable"),
     (GoogleNotFoundError, "google_unreachable"),
     (EgressDeniedError, "egress_disabled"),

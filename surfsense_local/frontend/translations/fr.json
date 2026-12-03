@@ -517,6 +517,7 @@
   "google_tasks_client_steps_body": "Dans Google Cloud, créez un client OAuth de type Application de bureau, activez l’API Google Tasks et ajoutez le champ d’application https://www.googleapis.com/auth/tasks à l’écran de consentement. Une application laissée en mode test vous déconnecte tous les 7 jours : publiez-la donc. Les deux valeurs sont enregistrées chiffrées sur cet ordinateur.",
   "google_tasks_disconnect_button": "Se déconnecter",
   "google_tasks_disconnect_note_body": "La déconnexion laisse la liste SurfSense dans Google. Supprimez-la là-bas avant de vous reconnecter, sinon ses tâches apparaîtront en double.",
+  "google_tasks_failure_api_disabled_error": "L’API Google Tasks n’est pas activée dans votre projet Google Cloud. Activez-la là-bas, puis réessayez.",
   "google_tasks_failure_busy_error": "Une copie est déjà en cours. Réessayez dans un instant.",
   "google_tasks_failure_client_missing_error": "Enregistrez d’abord votre client OAuth.",
   "google_tasks_failure_egress_disabled_error": "Google est désactivé dans Paramètres › Réseau.",

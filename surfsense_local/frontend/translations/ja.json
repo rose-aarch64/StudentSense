@@ -517,6 +517,7 @@
   "google_tasks_client_steps_body": "Google CloudでデスクトップアプリのタイプのOAuthクライアントを作成し、Google Tasks APIを有効にして、同意画面にスコープ https://www.googleapis.com/auth/tasks を追加してください。テスト中のアプリは7日ごとにサインアウトされるため、アプリを公開してください。どちらの値も、このコンピューターに暗号化して保存されます。",
   "google_tasks_disconnect_button": "切断",
   "google_tasks_disconnect_note_body": "切断しても、GoogleのSurfSenseリストは残ります。再接続する前にそこで削除しないと、タスクが二重に表示されます。",
+  "google_tasks_failure_api_disabled_error": "Google CloudプロジェクトでGoogle Tasks APIが有効になっていません。そこで有効にしてから、もう一度お試しください。",
   "google_tasks_failure_busy_error": "コピーはすでに実行中です。しばらくしてからもう一度お試しください。",
   "google_tasks_failure_client_missing_error": "先にOAuthクライアントを保存してください。",
   "google_tasks_failure_egress_disabled_error": "Googleは設定 › ネットワークでオフになっています。",

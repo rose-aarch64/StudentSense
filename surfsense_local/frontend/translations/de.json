@@ -517,6 +517,7 @@
   "google_tasks_client_steps_body": "Erstelle in Google Cloud einen OAuth-Client vom Typ Desktop-App, aktiviere die Google Tasks API und füge den Bereich https://www.googleapis.com/auth/tasks zum Zustimmungsbildschirm hinzu. Eine App im Status „Testing“ meldet dich alle 7 Tage ab, also veröffentliche sie. Beide Werte werden verschlüsselt auf diesem Computer gespeichert.",
   "google_tasks_disconnect_button": "Trennen",
   "google_tasks_disconnect_note_body": "Beim Trennen bleibt die Liste SurfSense in Google bestehen. Lösche sie dort, bevor du dich erneut verbindest, sonst erscheinen die Aufgaben doppelt.",
+  "google_tasks_failure_api_disabled_error": "Die Google Tasks API ist für dein Google-Cloud-Projekt nicht aktiviert. Aktiviere sie dort und versuche es dann erneut.",
   "google_tasks_failure_busy_error": "Es läuft bereits ein Kopiervorgang. Versuche es gleich noch einmal.",
   "google_tasks_failure_client_missing_error": "Speichere zuerst deinen OAuth-Client.",
   "google_tasks_failure_egress_disabled_error": "Google ist unter Einstellungen › Netzwerk ausgeschaltet.",

@@ -34,6 +34,11 @@ class FakeGoogle:
     token_forms: list[dict[str, str]] = field(default_factory=list)
     # The 1-based count of Tasks requests from which every one is answered 429.
     rate_limit_from: int | None = None
+    # Ids of tasks the user deleted in Google: they stay, and a patch answers 200
+    # with `deleted: true`, as Google soft-deletes.
+    soft_deleted: set[str] = field(default_factory=set)
+    # The Tasks API is not turned on for the user's project: every request is a 403.
+    api_disabled: bool = False
     _count: int = 0
     _ids: int = 0
 
@@ -63,6 +68,9 @@ class FakeGoogle:
         self._count += 1
         if self.rate_limit_from and self._count >= self.rate_limit_from:
             return httpx.Response(429, json={})
+        if self.api_disabled:
+            reason = {"error": {"errors": [{"reason": "accessNotConfigured"}]}}
+            return httpx.Response(403, json=reason)
         return self._route(request, path)
 
     def _route(self, request: httpx.Request, path: str) -> httpx.Response:
@@ -90,6 +98,8 @@ class FakeGoogle:
         if match["task"] not in in_list:
             return httpx.Response(404, json={})
         if request.method == "PATCH":
+            if match["task"] in self.soft_deleted:
+                return httpx.Response(200, json={"id": match["task"], "deleted": True})
             in_list[match["task"]].update(json.loads(request.content))
             return httpx.Response(200, json={"id": match["task"]})
         del in_list[match["task"]]

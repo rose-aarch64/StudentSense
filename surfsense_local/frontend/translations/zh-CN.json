@@ -517,6 +517,7 @@
   "google_tasks_client_steps_body": "在 Google Cloud 中创建“桌面应用”类型的 OAuth 客户端，启用 Google Tasks API，并在同意屏幕上添加范围 https://www.googleapis.com/auth/tasks。处于“测试”状态的应用会每 7 天让你退出登录，因此请发布该应用。这两个值都会加密保存在这台电脑上。",
   "google_tasks_disconnect_button": "断开连接",
   "google_tasks_disconnect_note_body": "断开连接后，Google 中的 SurfSense 列表会保留。重新连接前请先在那里删除它，否则任务会出现两次。",
+  "google_tasks_failure_api_disabled_error": "你的 Google Cloud 项目未启用 Google Tasks API。请先在那里启用，然后重试。",
   "google_tasks_failure_busy_error": "已有复制正在运行。请稍后再试。",
   "google_tasks_failure_client_missing_error": "请先保存你的 OAuth 客户端。",
   "google_tasks_failure_egress_disabled_error": "Google 已在“设置 › 网络”中关闭。",

@@ -42,12 +42,12 @@ In Docker, Caddy routes `/google-tasks/callback` to the API ([`routes.caddy`](..
 
 1. Read the connection and ask `require_google()` about the three hosts, in a session closed before Google is called.
 2. Exchange the refresh token for an access token.
-3. Check the saved list still exists with one request. If the user deleted it, find a list named `SurfSense` or make one, and drop every link, since they pointed into the old list.
-4. For each to-do: no link means insert; a different hash means patch, and a `404` there means the user deleted just that task, so insert it again. Each link is written only after its request succeeded.
+3. Check the saved list still exists with one request, which counts a `404` or a `400` as gone (Google answers a list id from another account either way, and documents neither). If it is gone, find a list named `SurfSense` or make one, and drop every link, since they pointed into the old list.
+4. For each to-do: no link means insert; a different hash means patch, and a `404` there, or a `200` with `deleted` set, means the user deleted just that task, so insert it again. Google keeps a deleted task and says so in the answer, which is why both count. Each link is written only after its request succeeded.
 5. For each link whose to-do is gone, delete the Google task (a `404` counts as done) and drop the link.
 6. Record `pushed_at` and clear `push_error`, or record the failure code.
 
-A failure records one of `google_token_unreadable`, `google_token_refused` (a refused refresh token, including the 7-day expiry of an app left in Testing), `google_rate_limited` (a `429`, or a `403` with a quota reason), `google_unreachable` and `egress_disabled`, and a failed pass is never retried at once. Google's Tasks reference documents neither that a patch with `null` clears a field nor that a reopened task needs `completed` cleared; the client sends both, as the API is known to take them.
+A failure records one of `google_token_unreadable`, `google_token_refused` (a refused refresh token, including the 7-day expiry of an app left in Testing), `google_rate_limited` (a `429`, or a `403` with a quota reason), `google_api_disabled` (a `403` saying the Tasks API was never turned on for the project, the likeliest setup mistake, so it does not read as a refused sign-in), `google_unreachable` and `egress_disabled`, and a failed pass is never retried at once. Google's Tasks reference documents neither that a patch with `null` clears a field nor that a reopened task needs `completed` cleared; the client sends both, as the API is known to take them.
 
 ## The timer
 
@@ -76,4 +76,5 @@ A failure records one of `google_token_unreadable`, `google_token_refused` (a re
 - Disconnecting leaves the `SurfSense` list in Google, and connecting again inserts every to-do a second time into it. The user deletes the list in Google first.
 - In Docker, the sign-in finishes only in a browser on the host (`localhost` or `127.0.0.1`), since Google accepts a loopback address and no LAN name for a Desktop client. A paste-back, as ChatGPT has, is not built.
 - An app left in Testing in Google Cloud signs the user out every seven days. The screen says so, and says to publish the app.
+- Not verified against live Google: that a patch with `null` clears a field, that a reopened task needs `completed` cleared, what a deleted task or another account's list answers, and the reasons of a quota or API-off `403`. Each is handled for the answers Google is known or likely to give, and the first real sign-in should confirm them.
 - Not verified: whether `https://www.googleapis.com/auth/tasks` is a sensitive scope that needs Google's verification, and whether a personal app in production can run without it.

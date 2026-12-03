@@ -517,6 +517,7 @@
   "google_tasks_client_steps_body": "In Google Cloud, create an OAuth client of type Desktop app, turn on the Google Tasks API, and add the scope https://www.googleapis.com/auth/tasks to the consent screen. An app left in Testing signs you out every 7 days, so publish it. Both values are stored encrypted on this computer.",
   "google_tasks_disconnect_button": "Disconnect",
   "google_tasks_disconnect_note_body": "Disconnecting leaves the SurfSense list in Google. Delete it there before connecting again, or its tasks will appear twice.",
+  "google_tasks_failure_api_disabled_error": "The Google Tasks API is not turned on for your Google Cloud project. Turn it on there, then try again.",
   "google_tasks_failure_busy_error": "A copy is already running. Try again in a moment.",
   "google_tasks_failure_client_missing_error": "Save your OAuth client first.",
   "google_tasks_failure_egress_disabled_error": "Google is switched off in Settings › Network.",

@@ -200,6 +200,41 @@ def test_a_404_on_patch_inserts_the_task_again_and_replaces_the_link(
 
 
 @signed_in_and_allowed
+def test_a_task_google_soft_deleted_is_inserted_again(
+    factory: Factory, google: FakeGoogle
+) -> None:
+    """Google keeps a deleted task and answers a patch 200 with `deleted: true`."""
+    todo_id = add_todo(factory)
+    run(factory, google)
+    old_task = links(factory)[todo_id].google_task_id
+    google.soft_deleted.add(old_task)
+
+    change_todo(factory, todo_id, title="Lab 1, revised")
+    result = run(factory, google)
+
+    assert result.error is None
+    new_task = links(factory)[todo_id].google_task_id
+    assert new_task != old_task
+    (list_id,) = google.tasks
+    assert google.tasks[list_id][new_task]["title"] == "Lab 1, revised"
+
+
+@signed_in_and_allowed
+def test_the_tasks_api_being_off_records_google_api_disabled(
+    factory: Factory, google: FakeGoogle
+) -> None:
+    """The likeliest setup mistake must not read as a refused sign-in."""
+    add_todo(factory)
+    google.api_disabled = True
+
+    result = run(factory, google)
+
+    assert result.error == "google_api_disabled"
+    assert connection(factory).push_error == "google_api_disabled"
+    assert links(factory) == {}
+
+
+@signed_in_and_allowed
 def test_a_refused_token_records_google_token_refused_and_writes_no_link(
     factory: Factory, google: FakeGoogle
 ) -> None:

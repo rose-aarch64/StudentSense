@@ -517,6 +517,7 @@
   "google_tasks_client_steps_body": "Google Cloud में डेस्कटॉप ऐप प्रकार का OAuth क्लाइंट बनाएं, Google Tasks API चालू करें और सहमति स्क्रीन में स्कोप https://www.googleapis.com/auth/tasks जोड़ें। टेस्टिंग में छोड़ा गया ऐप हर 7 दिन में आपको साइन आउट कर देता है, इसलिए ऐप को प्रकाशित करें। दोनों मान इस कंप्यूटर पर एन्क्रिप्ट करके सहेजे जाते हैं।",
   "google_tasks_disconnect_button": "डिस्कनेक्ट करें",
   "google_tasks_disconnect_note_body": "डिस्कनेक्ट करने पर Google में SurfSense सूची बनी रहती है। दोबारा कनेक्ट करने से पहले उसे वहां से हटा दें, वरना उसके कार्य दो बार दिखेंगे।",
+  "google_tasks_failure_api_disabled_error": "आपके Google Cloud प्रोजेक्ट में Google Tasks API चालू नहीं है। उसे वहां चालू करें, फिर दोबारा कोशिश करें।",
   "google_tasks_failure_busy_error": "कॉपी करने की प्रक्रिया पहले से चल रही है। थोड़ी देर बाद फिर कोशिश करें।",
   "google_tasks_failure_client_missing_error": "पहले अपना OAuth क्लाइंट सहेजें।",
   "google_tasks_failure_egress_disabled_error": "Google को सेटिंग्स › नेटवर्क में बंद कर दिया गया है।",

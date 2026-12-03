@@ -15,6 +15,12 @@ export function googleCodeText(code: string | null): string {
         defaultMessage:
           "Google no longer accepts the sign-in. If your OAuth app is in Testing, Google signs you out every 7 days: publish the app, then sign in again.",
       })
+    case "google_api_disabled":
+      return intl.formatMessage({
+        id: "google_tasks_failure_api_disabled_error",
+        defaultMessage:
+          "The Google Tasks API is not turned on for your Google Cloud project. Turn it on there, then try again.",
+      })
     case "google_token_unreadable":
       return intl.formatMessage({
         id: "google_tasks_failure_token_unreadable_error",

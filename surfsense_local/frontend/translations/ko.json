@@ -517,6 +517,7 @@
   "google_tasks_client_steps_body": "Google Cloud에서 데스크톱 앱 유형의 OAuth 클라이언트를 만들고, Google Tasks API를 켠 다음, 동의 화면에 https://www.googleapis.com/auth/tasks 범위를 추가하세요. 테스트 상태로 둔 앱은 7일마다 로그아웃되므로 앱을 게시하세요. 두 값 모두 이 컴퓨터에 암호화되어 저장됩니다.",
   "google_tasks_disconnect_button": "연결 해제",
   "google_tasks_disconnect_note_body": "연결을 해제해도 Google의 SurfSense 목록은 남아 있습니다. 다시 연결하기 전에 그곳에서 삭제하세요. 그렇지 않으면 할 일이 두 번 나타납니다.",
+  "google_tasks_failure_api_disabled_error": "Google Cloud 프로젝트에서 Google Tasks API가 켜져 있지 않습니다. 그곳에서 켠 다음 다시 시도하세요.",
   "google_tasks_failure_busy_error": "이미 복사가 실행 중입니다. 잠시 후 다시 시도하세요.",
   "google_tasks_failure_client_missing_error": "먼저 OAuth 클라이언트를 저장하세요.",
   "google_tasks_failure_egress_disabled_error": "Google이 설정 › 네트워크에서 꺼져 있습니다.",
