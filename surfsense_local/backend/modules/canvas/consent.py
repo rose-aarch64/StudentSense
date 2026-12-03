@@ -13,7 +13,9 @@ def require_school(session: Session, base_url: str) -> None:
     require_hosts(session, [base_url])
 
 
-def require_hosts(session: Session, urls: Iterable[str]) -> None:
+def require_hosts(
+    session: Session, urls: Iterable[str], *, purpose: str = PURPOSE
+) -> None:
     """Refuses, in one question, every host among `urls` that is not yet allowed.
 
     A signed file link may sit on a host of its own, so these are asked about
@@ -31,7 +33,7 @@ def require_hosts(session: Session, urls: Iterable[str]) -> None:
             refused.append(refusal)
     if refused:
         first = refused[0]
-        first.purpose = PURPOSE
+        first.purpose = purpose
         first.hosts = [r.host for r in refused]
         # The refused hosts are recorded off, so Settings lists them to allow.
         session.commit()

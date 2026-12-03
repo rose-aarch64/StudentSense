@@ -47,6 +47,20 @@ def test_find_list_returns_none_when_no_page_has_it() -> None:
         assert client.find_list("SurfSense") is None
 
 
+def test_list_exists_is_true_for_a_list_google_has() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path.endswith("/users/@me/lists/L1")
+        return _answer(200, {"id": "L1", "title": "SurfSense"})
+
+    with _client(handler) as client:
+        assert client.list_exists("L1") is True
+
+
+def test_list_exists_is_false_for_a_list_the_user_deleted() -> None:
+    with _client(lambda request: _answer(404)) as client:
+        assert client.list_exists("L1") is False
+
+
 def test_create_list_returns_the_new_id() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.method == "POST"

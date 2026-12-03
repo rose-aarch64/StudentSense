@@ -109,6 +109,14 @@ class TasksClient:
                 return None
             params = {"pageToken": page["nextPageToken"]}
 
+    def list_exists(self, list_id: str) -> bool:
+        """Whether Google still has the list: the user may have deleted it."""
+        try:
+            _send(self._http, "GET", f"/users/@me/lists/{list_id}")
+        except GoogleNotFoundError:
+            return False
+        return True
+
     def create_list(self, title: str) -> str:
         response = _send(self._http, "POST", "/users/@me/lists", json={"title": title})
         return response.json()["id"]
