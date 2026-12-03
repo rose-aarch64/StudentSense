@@ -28,7 +28,8 @@ export function CompactColumns({
   sidebar: ReactNode
   // The sources list, shown in the bar below the chat and not in the sidebar.
   sources: ReactNode
-  selectedSourceCount: number
+  // Null while nothing is ticked, which means every source.
+  selectedSourceCount: number | null
   drawerOpen: boolean
   onDrawerClose: () => void
   // A citation or an artifact, over the chat.

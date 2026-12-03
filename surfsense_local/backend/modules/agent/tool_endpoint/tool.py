@@ -51,3 +51,6 @@ class Tool:
     # Set for a tool whose results are images: offered only when opencode's
     # configuration lets the model see them.
     needs_image_input: bool = False
+    # Set for a tool that reaches across workspaces: offered, and run, only for
+    # the Today chat's thread.
+    today_only: bool = False

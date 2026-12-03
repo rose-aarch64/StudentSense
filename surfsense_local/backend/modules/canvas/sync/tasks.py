@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from datetime import UTC, datetime
 
 from sqlalchemy import select
@@ -12,12 +13,18 @@ HANDED_IN = {"submitted", "graded", "pending_review"}
 
 
 def sync_tasks(
-    session: Session, workspace_id: int, assignments: list[dict], *, revive: bool
+    session: Session,
+    workspace_id: int,
+    assignments: list[dict],
+    subjects: Mapping[int, str],
+    *,
+    revive: bool,
 ) -> None:
     """One task per assignment, found again by the assignment's id.
 
     The sync owns a task's title and due date, and may mark it done when the
-    work is handed in; it never clears a check. A task the user deleted stays
+    work is handed in; it never clears a check. It tags a task only while the
+    task has no subject, so a subject the user set or changed stays. A task the user deleted stays
     deleted, unless the whole workspace was made fresh (`revive`), whose tasks
     went with it. Nothing is deleted for Canvas having dropped an assignment.
     """
@@ -28,6 +35,8 @@ def sync_tasks(
         todo.workspace_id = workspace_id
         todo.title = assignment.get("name") or f"Assignment {assignment['id']}"
         todo.due_at = _parse(assignment.get("due_at"))
+        if not todo.subject and assignment["id"] in subjects:
+            todo.subject = subjects[assignment["id"]]
         state = (assignment.get("submission") or {}).get("workflow_state")
         if state in HANDED_IN and todo.done_at is None:
             todo.done_at = datetime.now(UTC)

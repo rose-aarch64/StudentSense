@@ -164,7 +164,7 @@ describe("the dashboard on a phone", () => {
     expect(within(menu).queryByLabelText("Workspace sources")).toBeNull()
     await user.click(within(menu).getByRole("button", { name: "Close menu" }))
 
-    const bar = screen.getByRole("button", { name: "Sources (0 selected)" })
+    const bar = screen.getByRole("button", { name: "Sources (all)" })
     expect(bar.closest("[role=dialog]")).toBeNull()
     await user.click(bar)
 

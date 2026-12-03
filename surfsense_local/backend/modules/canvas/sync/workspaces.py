@@ -37,6 +37,10 @@ def _adopted(session: Session, name: str) -> Workspace | None:
     taken = links.linked_ids(session, links.COURSE)
     return session.scalars(
         select(Workspace)
-        .where(Workspace.name == name, Workspace.id.not_in(taken))
+        .where(
+            Workspace.name == name,
+            Workspace.id.not_in(taken),
+            Workspace.hidden.is_(False),
+        )
         .order_by(Workspace.id)
     ).first()

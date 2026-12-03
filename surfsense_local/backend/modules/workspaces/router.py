@@ -40,7 +40,11 @@ def create_workspace(payload: WorkspaceCreate, session: SessionDep) -> Workspace
     summary="List workspaces",
 )
 def list_workspaces(session: SessionDep) -> Sequence[Workspace]:
-    return session.scalars(select(Workspace).order_by(Workspace.created_at)).all()
+    return session.scalars(
+        select(Workspace)
+        .where(Workspace.hidden.is_(False))
+        .order_by(Workspace.created_at)
+    ).all()
 
 
 @router.get(

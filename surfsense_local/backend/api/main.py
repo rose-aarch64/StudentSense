@@ -276,6 +276,8 @@ def create_app() -> FastAPI:
     app.state.chat_runs = ChatRuns()
     # The last Canvas run's log; in memory, so it starts empty with the process.
     app.state.canvas_log = RunLog()
+    # Held for the length of a Sync or Check: two at once would race on one log.
+    app.state.canvas_busy = threading.Lock()
     app.state.local_admission = LocalAdmission()
     app.state.dictations = DictationSessions()
     app.state.transcription_gate = TranscriptionGate(

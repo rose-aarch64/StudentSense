@@ -4,12 +4,14 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { intl } from "@/i18n/intl"
 
+import { NO_FIELDS, TodoFields, type TodoFieldValues } from "./todo-fields"
 import { useAddTodo } from "./use-todos"
 
-/** One line to add a task; Enter adds it too. */
+/** A line to add a task, with its subject, priority and description under it; Enter adds it too. */
 export function AddTodoForm() {
   const [title, setTitle] = useState("")
   const [day, setDay] = useState("")
+  const [fields, setFields] = useState<TodoFieldValues>(NO_FIELDS)
   const add = useAddTodo()
   const blank = title.trim() === ""
 
@@ -21,18 +23,26 @@ export function AddTodoForm() {
         title: title.trim(),
         // A day has no time: it is due by the end of it, on the user's clock.
         ...(day && { due_at: new Date(`${day}T23:59:00`).toISOString() }),
+        // Left out when blank or default, so the server's defaults apply.
+        ...(fields.subject.trim() && { subject: fields.subject.trim() }),
+        ...(fields.priority !== "medium" && { priority: fields.priority }),
+        ...(fields.description.trim() && {
+          description: fields.description.trim(),
+        }),
       },
       {
         onSuccess: () => {
           setTitle("")
           setDay("")
+          setFields(NO_FIELDS)
         },
       }
     )
   }
 
   return (
-    <form className="flex gap-2" onSubmit={submit}>
+    <form className="flex flex-col gap-2" onSubmit={submit}>
+      <div className="flex gap-2">
       <Input
         value={title}
         onChange={(event) => setTitle(event.target.value)}
@@ -61,6 +71,8 @@ export function AddTodoForm() {
           defaultMessage: "Add",
         })}
       </Button>
+      </div>
+      <TodoFields values={fields} onChange={setFields} />
     </form>
   )
 }

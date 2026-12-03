@@ -20,9 +20,9 @@ class _Resolver:
         self.session = session
         self.workspaces: dict[int, str] = dict(
             session.execute(
-                select(Workspace.id, Workspace.name).order_by(
-                    Workspace.name, Workspace.id
-                )
+                select(Workspace.id, Workspace.name)
+                .where(Workspace.hidden.is_(False))
+                .order_by(Workspace.name, Workspace.id)
             ).all()
         )
 

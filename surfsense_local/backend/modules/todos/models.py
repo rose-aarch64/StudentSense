@@ -12,6 +12,12 @@ class TodoSource(enum.Enum):
     CANVAS = "canvas"
 
 
+class TodoPriority(enum.Enum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
 class Todo(Base):
     __tablename__ = "todos"
     __table_args__ = (
@@ -26,6 +32,12 @@ class Todo(Base):
         ForeignKey("workspaces.id", ondelete="CASCADE")
     )
     title: Mapped[str]
+    # A label the user groups tasks by, such as "World/Peace in the pacific".
+    subject: Mapped[str | None]
+    priority: Mapped[TodoPriority] = mapped_column(
+        text_enum(TodoPriority), server_default=TodoPriority.MEDIUM.value
+    )
+    description: Mapped[str | None]
     due_at: Mapped[datetime | None]
     done_at: Mapped[datetime | None]
     source: Mapped[TodoSource] = mapped_column(

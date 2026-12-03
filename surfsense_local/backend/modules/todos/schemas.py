@@ -10,12 +10,20 @@ from pydantic import (
     model_validator,
 )
 
-from modules.todos.models import TodoSource
+from modules.todos.models import TodoPriority, TodoSource
 
 # Stripped before the length check, so a title of spaces fails rather than
 # becoming a row the list renders as blank.
 TodoTitle = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)
+]
+# Same rule: a blank subject would render as an empty tag. Clients send null
+# for none.
+TodoSubject = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+]
+TodoDescription = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)
 ]
 
 
@@ -25,6 +33,9 @@ class TodoCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     title: TodoTitle
+    subject: TodoSubject | None = None
+    priority: TodoPriority = TodoPriority.MEDIUM
+    description: TodoDescription | None = None
     due_at: datetime | None = None
     workspace_id: PositiveInt | None = None
 
@@ -36,6 +47,9 @@ class TodoUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     title: TodoTitle | None = None
+    subject: TodoSubject | None = None
+    priority: TodoPriority | None = None
+    description: TodoDescription | None = None
     due_at: datetime | None = None
     done: bool | None = None
 
@@ -43,6 +57,8 @@ class TodoUpdate(BaseModel):
     def _title_is_never_cleared(self) -> Self:
         if "title" in self.model_fields_set and self.title is None:
             raise ValueError("title cannot be null")
+        if "priority" in self.model_fields_set and self.priority is None:
+            raise ValueError("priority cannot be null")
         if "done" in self.model_fields_set and self.done is None:
             raise ValueError("done cannot be null")
         return self
@@ -56,6 +72,9 @@ class TodoRead(BaseModel):
     id: int
     workspace_id: int | None
     title: str
+    subject: str | None
+    priority: TodoPriority
+    description: str | None
     due_at: datetime | None
     done_at: datetime | None
     source: TodoSource

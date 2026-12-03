@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 import httpx
+from fastapi import HTTPException
 from sqlalchemy.orm import Session, sessionmaker
 
 from modules.canvas.client import CanvasClient
@@ -10,11 +11,13 @@ from modules.canvas.download import download
 from modules.canvas.runlog.log import NULL_HANDLE, RunHandle
 from modules.canvas.sync.connection import NotConnectedError, read_connection
 from modules.canvas.sync.course import PendingFile, write_course
+from modules.canvas.sync.course_name import name_of
 from modules.canvas.sync.files import refresh_file, store_file
 from modules.canvas.sync.snapshot import read_course
 from modules.canvas.sync.term import courses_to_sync
 from modules.canvas.sync.term_folders import ensure_term_folder
 from modules.canvas.sync.workspaces import ensure_workspace
+from modules.documents import storage
 from modules.documents.tasks import ingest_document
 from modules.embedding.active import require_active_index
 
@@ -57,9 +60,9 @@ def run_sync(
             "/courses", {"enrollment_state": "active", "include[]": "term"}
         )
         for course in courses_to_sync(courses, term, datetime.now(UTC)):
-            name = _name_of(course)
+            name = name_of(course)
             log.add("class_started", name=name)
-            snapshot = read_course(canvas, course["id"])
+            snapshot = read_course(canvas, course["id"], course.get("name") or "")
             log.add(
                 "class_read",
                 name=name,
@@ -117,29 +120,29 @@ def _fetch_and_keep(
     log: RunHandle,
 ) -> None:
     name = pending.ref.name
+    limit = storage.MAX_UPLOAD_BYTES
+    if (pending.ref.size or 0) > limit:
+        log.add("file_skipped", name=name)  # Canvas says it is too large to keep
+        return
     try:
-        data = download(pending.ref.url)
-    except httpx.HTTPError:
-        # One unreadable file must not stop the rest; the log says which.
+        data = download(pending.ref.url, limit)
+        with factory() as session:
+            if pending.refresh is None:
+                document_id = store_file(
+                    session, workspace_id, pending.folder_id, pending.ref, data
+                )
+                outcome = "file_kept" if document_id is not None else "file_skipped"
+            else:
+                title = refresh_file(session, pending.refresh, pending.ref, data)
+                document_id = pending.refresh if title is not None else None
+                if title is not None:
+                    result.refreshed.append(title)
+                outcome = "file_updated" if title is not None else "file_skipped"
+            session.commit()
+    except (httpx.HTTPError, HTTPException):
+        # One unreadable or oversized file must not stop the rest; the log says which.
         log.add("file_failed", "error", name=name)
         return
-    with factory() as session:
-        if pending.refresh is None:
-            document_id = store_file(
-                session, workspace_id, pending.folder_id, pending.ref, data
-            )
-            outcome = "file_kept" if document_id is not None else "file_skipped"
-        else:
-            title = refresh_file(session, pending.refresh, pending.ref, data)
-            document_id = pending.refresh if title is not None else None
-            if title is not None:
-                result.refreshed.append(title)
-            outcome = "file_updated" if title is not None else "file_skipped"
-        session.commit()
     log.add(outcome, name=name)
     if document_id is not None:
         ingest_document(document_id)
-
-
-def _name_of(course: dict) -> str:
-    return course.get("name") or course.get("course_code") or f"Course {course['id']}"

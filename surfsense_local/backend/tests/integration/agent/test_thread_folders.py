@@ -556,7 +556,9 @@ def test_a_source_in_a_folder_as_deep_as_fits_is_written_where_long_paths_are_of
     # A folder as deep as a file may still go in: 28 characters are left for it.
     deep = 230 - len(str(sources / "sources" / "Library")) - 1
     research = folder_in_library(session, workspace_id, "R" * deep)
-    note = source(session, workspace_id, "Long " * 20, "Text.", research)
+    # No spaces: a cut that ends on one loses it, and where the cut falls depends on
+    # how long the temp folder's path happens to be.
+    note = source(session, workspace_id, "L" * 100, "Text.", research)
 
     folder = sync_thread_folder(session, thread, [note.id])
 

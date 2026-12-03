@@ -8,6 +8,7 @@ from modules.canvas.client import CanvasClient
 from modules.canvas.runlog.log import NULL_HANDLE, RunHandle
 from modules.canvas.sync.attachments_folder import ATTACHMENTS
 from modules.canvas.sync.connection import read_connection
+from modules.canvas.sync.course_name import name_of
 from modules.canvas.sync.files import changed_titles, gone_titles
 from modules.canvas.sync.snapshot import read_file_refs
 from modules.canvas.sync.term import courses_to_sync
@@ -52,7 +53,7 @@ def check_stale(
             with factory() as session:
                 compared = StaleCourse(
                     canvas_id=course["id"],
-                    name=_name_of(course),
+                    name=name_of(course),
                     workspace_id=workspace_id,
                     changed=changed_titles(session, refs),
                     # Only module files are read here, so files the text links
@@ -73,7 +74,3 @@ def check_stale(
             )
     log.add("finished", classes=len(checked), errors=log.errors)
     return checked
-
-
-def _name_of(course: dict) -> str:
-    return course.get("name") or course.get("course_code") or f"Course {course['id']}"

@@ -13,14 +13,19 @@ class OpenTask:
     course: str | None
     # Only unfinished tasks are loaded.
     done_at: datetime | None = None
+    subject: str | None = None
+    # `low`, `medium` or `high`; only high is worth a mention in the day.
+    priority: str = "medium"
 
 
 def _line(task: OpenTask) -> str:
     where = f"[{task.course}] " if task.course else ""
+    tag = f" ({task.subject})" if task.subject else ""
+    mark = ", high priority" if task.priority == "high" else ""
     if task.due_at is None:
-        return f"- {where}{task.title}"
+        return f"- {where}{task.title}{tag}{mark}"
     due = local_time(task.due_at)
-    return f"- {where}{task.title}, due {due:%a %b %-d, %-I:%M %p}"
+    return f"- {where}{task.title}{tag}, due {due:%a %b %-d, %-I:%M %p}{mark}"
 
 
 def day_picture(tasks: list[OpenTask], now: datetime) -> str:

@@ -125,6 +125,8 @@ class _Sending:
     handover: str | None = None
     # The sources the message named with `@`.
     mention_note: str | None = None
+    # What the Today chat is for; none in a workspace.
+    today_note: str | None = None
 
 
 @dataclass
@@ -178,6 +180,7 @@ async def claude_turn(
         payload.thinking,
         handover,
         sources.mention_note,
+        sources.today_note,
     )
     thread_id, workspace_id = thread.id, thread.workspace_id
     session_id = thread.claude_session_id
@@ -487,7 +490,12 @@ def _blocks(sending: _Sending) -> list[dict[str, Any]]:
     """SurfSense's notes first, each a block of its own, then the user's words."""
     notes = [
         note
-        for note in (sending.handover, sending.note, sending.mention_note)
+        for note in (
+            sending.handover,
+            sending.note,
+            sending.mention_note,
+            sending.today_note,
+        )
         if note is not None
     ]
     return [

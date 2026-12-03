@@ -35,6 +35,8 @@ class CourseData:
 
     syllabus: str = ""
     assignments: list[dict] = field(default_factory=list)
+    # {"id": int, "name": str, "assignment_ids": list[int]}
+    assignment_groups: list[dict] = field(default_factory=list)
     announcements: list[dict] = field(default_factory=list)
     modules: list[ModuleData] = field(default_factory=list)
     # slug -> {"page_id": int, "title": str, "body": str}
@@ -109,6 +111,19 @@ def canvas_app(site: CanvasSite) -> Starlette:
         if course.assignments_missing:
             return JSONResponse({"message": "not found"}, 404)
         return JSONResponse(course.assignments)
+
+    async def assignment_groups(request: Request) -> Response:
+        course = course_of(request)
+        return JSONResponse(
+            [
+                {
+                    "id": group["id"],
+                    "name": group["name"],
+                    "assignments": [{"id": a} for a in group["assignment_ids"]],
+                }
+                for group in course.assignment_groups
+            ]
+        )
 
     async def announcements(request: Request) -> Response:
         code = request.query_params.get("context_codes[]", "")
@@ -205,6 +220,10 @@ def canvas_app(site: CanvasSite) -> Starlette:
             Route(f"{api}/courses", guarded(courses)),
             Route(f"{api}/courses/{{course_id:int}}", guarded(one_course)),
             Route(f"{api}/courses/{{course_id:int}}/assignments", guarded(assignments)),
+            Route(
+                f"{api}/courses/{{course_id:int}}/assignment_groups",
+                guarded(assignment_groups),
+            ),
             Route(f"{api}/announcements", guarded(announcements)),
             Route(f"{api}/courses/{{course_id:int}}/modules", guarded(modules)),
             Route(f"{api}/courses/{{course_id:int}}/pages", guarded(pages)),

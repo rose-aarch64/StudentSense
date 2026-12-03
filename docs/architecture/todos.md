@@ -6,15 +6,15 @@ A list of tasks with a due date and a checkbox, across every workspace. The user
 
 ## The table
 
-`todos`, one row per task ([data model](data-model.md#todos)). A task belongs to a workspace or to none; deleting a workspace deletes its tasks, as it deletes its documents. `source` is `manual` or `canvas`. `source_key` is how a source finds a task it made again, and is unique with `source`; manual tasks have no key and may repeat.
+`todos`, one row per task ([data model](data-model.md#todos)). A task belongs to a workspace or to none; deleting a workspace deletes its tasks, as it deletes its documents. `source` is `manual` or `canvas`. `source_key` is how a source finds a task it made again, and is unique with `source`; manual tasks have no key and may repeat. A task also has an optional `subject`, a free-text label such as `World/Peace in the pacific` (the `/` means nothing), a `priority` of `low`, `medium` or `high` that defaults to `medium`, and an optional `description`.
 
 ## Routes
 
 | Route | Does |
 |---|---|
 | `GET /todos` | every task, or those of `workspace_id`, or only open (`done=false`) or done ones. Open tasks come first, soonest due first, then undated ones, then done ones |
-| `POST /todos` | adds a task: `title` (1 to 500 characters after trimming), optional `due_at`, optional `workspace_id`. A workspace that does not exist is `404` |
-| `PATCH /todos/{id}` | changes only the fields named: `title`, `due_at` (null clears it), `done`. Checking stamps `done_at`; unchecking clears it |
+| `POST /todos` | adds a task: `title` (1 to 500 characters after trimming), optional `due_at`, optional `workspace_id`, optional `subject` (1 to 200 characters after trimming), `priority` and optional `description` (1 to 5000). A blank subject or description is `422`, so clients send none. A workspace that does not exist is `404` |
+| `PATCH /todos/{id}` | changes only the fields named: `title`, `due_at`, `subject` and `description` (null clears each), `priority` (never null) and `done`. Checking stamps `done_at`; unchecking clears it |
 | `DELETE /todos/{id}` | deletes it; a second delete is `404` |
 | `GET /todos/board` | every task in its section ([the board](#the-board)) |
 
@@ -34,15 +34,15 @@ Order is derived, never stored: each `GET /todos/board` sorts every task into a 
 | Later | anything past those |
 | Older | not shown: more than 7 days late, or finished over 30 days ago |
 
-Same-day tasks keep the order they were added in. Older tasks are set aside, never deleted: the dialog offers "Show N older". Priority is not a field yet. The Today window reads the same sections ([Today](today.md)).
+Same-day tasks keep the order they were added in. Older tasks are set aside, never deleted: the dialog offers "Show N older". Priority does not change the order. The Today window reads the same sections ([Today](today.md)).
 
 ## Who owns what
 
-A person's tasks are theirs alone. A task [Canvas](canvas.md#tasks) made has its title and due date overwritten by each sync, may be marked done when the assignment is handed in, and never has a check taken away. A task the user deletes stays deleted.
+A person's tasks are theirs alone. A task [Canvas](canvas.md#tasks) made has its title and due date overwritten by each sync, and keeps the subject, priority and description the user gave it. The sync gives a task a subject, `Course/Group`, only while it has none ([Canvas](canvas.md#tasks)). It may be marked done when the assignment is handed in, and never has a check taken away. A task the user deletes stays deleted.
 
 ## The screen
 
-The sidebar's To-do row, under Chats, opens a dialog ([`todo-dialog.tsx`](../../surfsense_local/frontend/src/features/todos/todo-dialog.tsx)): a box to add a task with an optional due date, then the board's sections, each row a checkbox named by its title, its due date, and a delete button. Overdue is open and Done is closed, each with a count; empty sections are hidden. A date has no time, so a picked day is due at the end of it on the user's clock. Every change refetches the board, since the server owns its order, so a task just checked moves to Done.
+The sidebar's To-do row, under Chats, opens a dialog ([`todo-dialog.tsx`](../../surfsense_local/frontend/src/features/todos/todo-dialog.tsx)): a box to add a task with an optional due date, subject, priority and description, then the board's sections, each row a checkbox named by its title, its subject as a tag, a "High priority" mark, a one-line description, its due date, and edit and delete buttons. Edit opens [`edit-todo-dialog.tsx`](../../surfsense_local/frontend/src/features/todos/edit-todo-dialog.tsx). The subject boxes suggest subjects already in use. The add form leaves a blank subject, a blank description and the default priority out of the request. Overdue is open and Done is closed, each with a count; empty sections are hidden. A date has no time, so a picked day is due at the end of it on the user's clock. Every change refetches the board, since the server owns its order, so a task just checked moves to Done.
 
 ## Known gaps
 

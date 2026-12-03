@@ -12,6 +12,8 @@ import userEvent from "@testing-library/user-event"
 import { ThemeProvider } from "@/components/theme-provider"
 import { DETAIL_RAIL_WIDTH, MAIN_RAIL_WIDTH } from "@/components/ui/slide-rail"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { beginRun, pump, resetChatRuns } from "@/features/chat/runs/run-store"
+import { parseNumberedSseStream } from "@/features/chat/sse"
 import { IssueReportDialog } from "@/features/feedback/issue-report-dialog"
 import { NO_LICENSE, runRead } from "@/features/jobs/stub-jobs-api"
 import { rememberTicks } from "@/features/sources/tree/remembered-ticks"
@@ -3049,21 +3051,19 @@ describe("the Today page", () => {
     created_at: "2026-09-05T00:00:00Z",
     updated_at: "2026-09-05T00:00:00Z",
   }
-  const opensLabNotes = {
-    text: "Opening it.",
-    actions: [
-      {
-        action: "open_document",
-        workspace_id: 2,
-        workspace_name: "Biology 101",
-        document_ids: [42],
-        all: false,
-        title: "Lab notes.pdf",
-      },
-    ],
+  // Today's own hidden workspace, which the server makes on first use.
+  const todays = { ...workspace, id: 99, name: "Today" }
+  const todayThread = {
+    id: 7,
+    workspace_id: 99,
+    title: "Today",
+    uses_agent: true,
+    created_at: "2026-09-05T00:00:00Z",
+    updated_at: "2026-09-05T00:00:00Z",
   }
 
-  function renderTwoWorkspaces(holdAsk?: Promise<void>) {
+  function renderTwoWorkspaces() {
+    localStorage.setItem("surfsense:last-thread:99:v1", "7")
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
@@ -3077,14 +3077,17 @@ describe("the Today page", () => {
           return Response.json([labNotes])
         }
         if (path.startsWith("/workspaces/1/documents?")) return Response.json([])
+        if (path === "/workspaces/99/chat/threads") {
+          return Response.json([todayThread])
+        }
         if (path.endsWith("/chat/threads")) return Response.json([])
+        if (path.startsWith("/workspaces/99/documents?")) {
+          return Response.json([])
+        }
         if (path.startsWith("/today/day")) {
           return Response.json({ text: "Overdue: Lab report" })
         }
-        if (path === "/today/ask") {
-          await holdAsk
-          return Response.json(opensLabNotes)
-        }
+        if (path === "/today/workspace") return Response.json(todays)
         if (path === "/workspaces/2/documents/42/original") {
           return new Response(new Uint8Array([37, 80, 68, 70, 45, 49, 46, 55]))
         }
@@ -3115,7 +3118,8 @@ describe("the Today page", () => {
 
     await user.click(await screen.findByRole("button", { name: "Today" }))
     expect(await screen.findByText("Overdue: Lab report")).toBeTruthy()
-    expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull()
+    // The workspace chat's own composer, not a box of Today's.
+    expect(await screen.findByRole("textbox", { name: "Message" })).toBeTruthy()
 
     await user.click(screen.getByRole("button", { name: "Back" }))
 
@@ -3124,44 +3128,50 @@ describe("the Today page", () => {
     ).toBeTruthy()
   })
 
-  it("leaves the person where they are when a reply lands after they went back", async () => {
-    let release!: () => void
-    const held = new Promise<void>((resolve) => {
-      release = resolve
-    })
-    const user = userEvent.setup()
-    renderTwoWorkspaces(held)
-
-    await user.click(await screen.findByRole("button", { name: "Today" }))
-    await user.type(
-      await screen.findByRole("textbox", { name: "Ask about today" }),
-      "open my lab notes{Enter}"
-    )
-    await user.click(screen.getByRole("button", { name: "Back" }))
-    await screen.findByRole("region", { name: "Conversation" })
-    await act(async () => {
-      release()
-      await held
-    })
-
-    expect(screen.getByRole("region", { name: "Conversation" })).toBeTruthy()
-    expect(screen.queryByRole("complementary", { name: "Source preview" })).toBeNull()
-    expect(readSourcePreview(2)).toBeNull()
-  })
-
-  it("takes a reply that opens a source in another workspace there, with its preview open", async () => {
+  it("takes the page to another workspace, with its preview open, when the agent says so", async () => {
     const user = userEvent.setup()
     renderTwoWorkspaces()
-
     await user.click(await screen.findByRole("button", { name: "Today" }))
-    await user.type(
-      await screen.findByRole("textbox", { name: "Ask about today" }),
-      "open my lab notes{Enter}"
-    )
+    await screen.findByText("Overdue: Lab report")
+    const stream = new TransformStream<Uint8Array>()
+    const writer = stream.writable.getWriter()
+    beginRun(7, { workspaceId: 99 })
+    void pump(7, parseNumberedSseStream(stream.readable))
+
+    await act(async () => {
+      await writer.write(
+        new TextEncoder().encode(
+          `id: 1\ndata: ${JSON.stringify({
+            type: "ui-action",
+            run: "run-a",
+            action: "go_to_workspace",
+            steps: [
+              {
+                action: "switch_workspace",
+                workspace_id: 2,
+                workspace_name: "Biology 101",
+                document_ids: [],
+                all: false,
+                title: null,
+              },
+              {
+                action: "open_document",
+                workspace_id: 2,
+                workspace_name: "Biology 101",
+                document_ids: [42],
+                all: false,
+                title: "Lab notes.pdf",
+              },
+            ],
+          })}\n\n`
+        )
+      )
+    })
 
     expect(
       await screen.findByRole("complementary", { name: "Source preview" })
     ).toBeTruthy()
     expect(readSourcePreview(2)).toBe(42)
+    resetChatRuns()
   })
 })

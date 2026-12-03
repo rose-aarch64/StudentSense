@@ -15,6 +15,7 @@ from modules.canvas.consent import require_school
 from modules.canvas.course_view.read import read_course_view
 from modules.canvas.course_view.schemas import CourseView
 from modules.canvas.models import CanvasConnection
+from modules.canvas.runlog.log import RunHandle
 from modules.canvas.runlog.logged_run import logged
 from modules.canvas.runlog.schemas import RunLogRead
 from modules.canvas.schemas import (
@@ -146,8 +147,7 @@ def disconnect(session: SessionDep) -> Response:
     summary="Read Canvas and bring the workspaces in line with it",
 )
 def sync(payload: SyncRequest, request: Request) -> SyncResult:
-    handle = request.app.state.canvas_log.start("sync")
-    with _canvas_errors(), logged(handle):
+    with _one_run(request, "sync") as handle, _canvas_errors(), logged(handle):
         courses = run_sync(request.app.state.session_factory, payload.term, handle)
 
     return SyncResult(
@@ -181,8 +181,7 @@ def read_log(
     summary="Which kept files no longer match Canvas, changing nothing",
 )
 def stale(request: Request, term: str | None = None) -> StaleResult:
-    handle = request.app.state.canvas_log.start("check")
-    with _canvas_errors(), logged(handle):
+    with _one_run(request, "check") as handle, _canvas_errors(), logged(handle):
         courses = check_stale(request.app.state.session_factory, term, handle)
 
     return StaleResult(
@@ -197,6 +196,22 @@ def stale(request: Request, term: str | None = None) -> StaleResult:
             for c in courses
         ]
     )
+
+
+@contextmanager
+def _one_run(request: Request, kind: str) -> Iterator[RunHandle]:
+    """The log's handle for a run, refusing a second run while one is going on."""
+    busy = request.app.state.canvas_busy
+    if not busy.acquire(blocking=False):
+        raise _error(
+            status.HTTP_409_CONFLICT,
+            "canvas_busy",
+            "A Canvas sync or check is already running",
+        )
+    try:
+        yield request.app.state.canvas_log.start(kind)
+    finally:
+        busy.release()
 
 
 @contextmanager

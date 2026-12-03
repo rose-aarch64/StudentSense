@@ -688,6 +688,8 @@ export function useSources(workspaceId: number) {
     selectedDocumentIds,
     includedDocumentIds: scope.includedDocumentIds,
     sourceScope: scope.scope,
+    // Nothing ticked: chat searches every source.
+    searchesAll: scope.searchesAll,
     folderTicks: scope.ticks,
     isLoading,
     isUploading,

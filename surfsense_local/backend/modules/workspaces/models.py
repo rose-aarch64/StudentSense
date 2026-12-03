@@ -34,6 +34,8 @@ class Workspace(Base):
     folder_id: Mapped[int | None] = mapped_column(
         ForeignKey("workspace_folders.id", ondelete="SET NULL")
     )
+    # Held by the app, not the person: the Today chat's home, left out of every list.
+    hidden: Mapped[bool] = mapped_column(server_default=false())
     # The hosted workspace this one was imported from, so a re-import finds it.
     cloud_id: Mapped[int | None] = mapped_column(unique=True)
     # Protect history imported before chat threads kept their hosted ids.

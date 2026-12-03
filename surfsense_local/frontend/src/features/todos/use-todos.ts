@@ -19,6 +19,24 @@ export function useBoard() {
   })
 }
 
+/** Subjects already in use, for the subject boxes to suggest. */
+export function useSubjects(): string[] {
+  const board = useBoard().data
+  if (!board) return []
+  const every = [
+    ...board.overdue,
+    ...board.this_week.flatMap((day) => day.todos),
+    ...board.next_week,
+    ...board.in_two_weeks,
+    ...board.future,
+    ...board.undated,
+    ...board.done,
+    ...board.older,
+  ]
+  const subjects = every.flatMap((todo) => (todo.subject ? [todo.subject] : []))
+  return [...new Set(subjects)].sort()
+}
+
 /** The list is the server's, in its own order, so a change refetches it. */
 export function useAddTodo() {
   const client = useQueryClient()

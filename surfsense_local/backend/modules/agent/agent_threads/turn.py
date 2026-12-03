@@ -290,6 +290,7 @@ async def _stream(
                                         sending.handover,
                                         sending.sources.note,
                                         sending.sources.mention_note,
+                                        sending.sources.today_note,
                                     )
                                     if note is not None
                                 ],

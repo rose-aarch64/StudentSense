@@ -49,11 +49,14 @@
 > [!IMPORTANT]
 > **This is a personal fork of [MODSetter/SurfSense](https://github.com/MODSetter/SurfSense)** on the branch `feat/todo-and-canvas`, not an official release. It adds:
 >
-> - a **to-do list** (due dates, grouped by week), and a **Today** window where you ask what is due and in what order
+> - a **to-do list** (due dates, grouped by week, each task with a subject, a priority and a description), and a **Today** chat, the workspace chat reaching every workspace, where you ask what is due and in what order, look up a policy or office hours, and jump to a source
+> - **open search**: with no source ticked, chat and the agent search every source, and ticking sources narrows them
 > - a **Canvas LMS connection** that files each course's assignments and files into a workspace, and refreshes the to-do list on a schedule (off until you turn it on in Settings › Canvas)
 > - **workspace folders and icons**, with a labeled workspace rail
 > - a **phone layout** below 1024 px wide: a drawer, a full-screen to-do list and a citation sheet
 > - a **persona** text box in Settings that sets how the models talk
+>
+> **Not air-gapped once Canvas is connected.** The Canvas connection sends an access token to your school's Canvas site and fetches course files from the hosts Canvas links to, and the optional background refresh does the same on a schedule. Each host is off until you allow it in Settings › Network, and the token is kept encrypted on disk. With Canvas connected, this fork is no longer air-gapped. The "air-gapped" claims below describe upstream's app.
 >
 > The download links and install scripts below fetch upstream's builds, which do not have these. To run the fork, build the Docker image from this checkout: `docker build -f docker/surfsense/Dockerfile -t surfsense:local .` Docs for each feature are in [`docs/architecture/`](docs/architecture/): [to-do](docs/architecture/todos.md), [Canvas](docs/architecture/canvas.md), [Today](docs/architecture/today.md), [workspace folders](docs/architecture/workspace-folders.md), [phone layout](docs/architecture/phone-layout.md). Only the Docker install has been tried. The new screen text is translated by Claude, not reviewed by a speaker.
 

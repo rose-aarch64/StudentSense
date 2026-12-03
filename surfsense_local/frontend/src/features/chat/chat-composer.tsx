@@ -144,16 +144,23 @@ function SourceCount({
   count,
   className,
 }: {
-  count: number
+  // Null while nothing is ticked, which means every source.
+  count: number | null
   className?: string
 }) {
-  const label = intl.formatMessage(
-    {
-      id: "chat_composer_source_count_label",
-      defaultMessage: "{count, plural, one {# source} other {# sources}}",
-    },
-    { count }
-  )
+  const label =
+    count === null
+      ? intl.formatMessage({
+          id: "chat_composer_source_count_all_label",
+          defaultMessage: "All sources",
+        })
+      : intl.formatMessage(
+          {
+            id: "chat_composer_source_count_label",
+            defaultMessage: "{count, plural, one {# source} other {# sources}}",
+          },
+          { count }
+        )
   return (
     <span
       className={cn(
@@ -192,7 +199,7 @@ export function ChatComposer({
   contextUsage?: ContextUsage | null
   placement: "center" | "bottom"
   model: ModelSelection | null
-  sourceCount: number
+  sourceCount: number | null
   isRunning: boolean
   providerAvailable: boolean
   // Above the composer: why the saved model could not be used at startup.

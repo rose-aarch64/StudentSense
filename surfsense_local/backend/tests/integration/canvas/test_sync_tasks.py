@@ -162,3 +162,75 @@ async def test_an_assignment_removed_from_canvas_leaves_its_task_alone(
     await sync(client)
 
     assert "Lab 1" in await tasks(client, ws)
+
+
+async def test_a_task_is_tagged_with_its_course_and_assignment_group(
+    client: AsyncClient, canvas_site: CanvasSite
+) -> None:
+    course = await start(client, canvas_site)
+    data = canvas_site.course(course)
+    data.assignments = [assignment(31, "Lab 1"), assignment(32, "Quiz 1")]
+    data.assignment_groups = [{"id": 5, "name": "Labs", "assignment_ids": [31]}]
+
+    ws = await sync(client)
+
+    listed = await tasks(client, ws)
+    assert listed["Lab 1"]["subject"] == "Bio/Labs"
+    # An assignment in no group is tagged with the course alone.
+    assert listed["Quiz 1"]["subject"] == "Bio"
+
+
+async def test_a_subject_the_user_set_or_edited_is_not_overwritten(
+    client: AsyncClient, canvas_site: CanvasSite
+) -> None:
+    course = await start(client, canvas_site)
+    data = canvas_site.course(course)
+    data.assignments = [assignment(31, "Lab 1")]
+    data.assignment_groups = [{"id": 5, "name": "Labs", "assignment_ids": [31]}]
+    ws = await sync(client)
+    task = (await tasks(client, ws))["Lab 1"]
+    await client.patch(f"/todos/{task['id']}", json={"subject": "World/Peace"})
+
+    data.assignment_groups = [{"id": 6, "name": "Exams", "assignment_ids": [31]}]
+    await sync(client)
+
+    assert (await tasks(client, ws))["Lab 1"]["subject"] == "World/Peace"
+
+
+async def test_a_resync_tags_a_task_that_has_no_subject_yet(
+    client: AsyncClient, canvas_site: CanvasSite
+) -> None:
+    course = await start(client, canvas_site)
+    data = canvas_site.course(course)
+    data.assignments = [assignment(31, "Lab 1")]
+    ws = await sync(client)
+    task = (await tasks(client, ws))["Lab 1"]
+    await client.patch(f"/todos/{task['id']}", json={"subject": None})
+    data.assignment_groups = [{"id": 5, "name": "Labs", "assignment_ids": [31]}]
+
+    await sync(client)
+
+    assert (await tasks(client, ws))["Lab 1"]["subject"] == "Bio/Labs"
+
+
+async def test_a_resync_keeps_what_the_user_set(
+    client: AsyncClient, canvas_site: CanvasSite
+) -> None:
+    """The sync owns the title and due date, nothing the student added."""
+    course = await start(client, canvas_site)
+    data = canvas_site.course(course)
+    data.assignments = [assignment(31, "Lab 1")]
+    ws = await sync(client)
+    task = (await tasks(client, ws))["Lab 1"]
+    await client.patch(
+        f"/todos/{task['id']}",
+        json={"priority": "high", "subject": "Bio/Lab", "description": "bring goggles"},
+    )
+
+    data.assignments = [assignment(31, "Lab 1 (revised)")]
+    await sync(client)
+
+    kept = (await tasks(client, ws))["Lab 1 (revised)"]
+    assert kept["priority"] == "high"
+    assert kept["subject"] == "Bio/Lab"
+    assert kept["description"] == "bring goggles"

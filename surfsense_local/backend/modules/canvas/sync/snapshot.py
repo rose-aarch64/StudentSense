@@ -8,8 +8,13 @@ from modules.canvas.client import (
     CanvasUnreachableError,
 )
 from modules.canvas.html_text import html_to_text
+from modules.canvas.sync.assignment_subjects import read_subjects
 from modules.canvas.sync.linked_files import linked_file_ids
 from modules.documents.storage import SUPPORTED_UPLOAD_SUFFIXES
+
+# An item Canvas no longer has must not stop the rest of the class. A network
+# failure is not caught: it would make a check report every file as gone.
+_ITEM_UNAVAILABLE = CanvasNotFoundError
 
 
 @dataclass(frozen=True)
@@ -61,9 +66,13 @@ class CourseSnapshot:
     base_url: str = ""
     # Linked files that could not be stored, by name (by id when Canvas gave none).
     skipped_files: list[str] = field(default_factory=list)
+    # The tag each assignment's task starts with, by assignment id.
+    subjects: dict[int, str] = field(default_factory=dict)
 
 
-def read_course(canvas: CanvasClient, course_id: int) -> CourseSnapshot:
+def read_course(
+    canvas: CanvasClient, course_id: int, course_name: str = ""
+) -> CourseSnapshot:
     course = canvas.get_one(f"/courses/{course_id}", {"include[]": "syllabus_body"})
     modules = read_modules(canvas, course_id)
     pages, pages_tab_off = _read_pages(canvas, course_id, modules)
@@ -98,6 +107,7 @@ def read_course(canvas: CanvasClient, course_id: int) -> CourseSnapshot:
         pages_tab_off=pages_tab_off,
         base_url=canvas.origin,
         skipped_files=skipped,
+        subjects=read_subjects(canvas, course_id, course_name, assignments),
     )
 
 
@@ -141,24 +151,28 @@ def _read_linked_files(
 def _keep_or_skip(
     files: list[FileRef], skipped: list[str], file_id: int, detail: dict
 ) -> None:
-    name = detail.get("display_name") or ""
-    if detail.get("url") and _is_readable(name):
-        files.append(
-            FileRef(
-                file_id,
-                name,
-                detail["url"],
-                None,
-                detail.get("size"),
-                detail.get("modified_at"),
-            )
-        )
+    ref = _file_ref(file_id, detail, None)
+    if ref is not None:
+        files.append(ref)
     else:
-        skipped.append(name or str(file_id))
+        skipped.append(detail.get("display_name") or str(file_id))
 
 
-def _is_readable(name: str) -> bool:
-    return PurePosixPath(name).suffix.lower() in SUPPORTED_UPLOAD_SUFFIXES
+def _file_ref(file_id: int, detail: dict, module: Module | None) -> FileRef | None:
+    """The file to fetch, or None when it has no link or SurfSense refuses its type."""
+    name = detail.get("display_name") or ""
+    if not detail.get("url"):
+        return None
+    if PurePosixPath(name).suffix.lower() not in SUPPORTED_UPLOAD_SUFFIXES:
+        return None
+    return FileRef(
+        file_id,
+        name,
+        detail["url"],
+        module,
+        detail.get("size"),
+        detail.get("modified_at"),
+    )
 
 
 def _read_files(
@@ -174,21 +188,13 @@ def _read_files(
             if item.get("type") != "File" or not file_id or file_id in seen:
                 continue
             seen.add(file_id)
-            detail = canvas.get_one(f"/courses/{course_id}/files/{file_id}")
-            name = detail.get("display_name") or ""
-            if detail.get("url") and PurePosixPath(name).suffix.lower() in (
-                SUPPORTED_UPLOAD_SUFFIXES
-            ):
-                files.append(
-                    FileRef(
-                        file_id,
-                        name,
-                        detail["url"],
-                        module,
-                        detail.get("size"),
-                        detail.get("modified_at"),
-                    )
-                )
+            try:
+                detail = canvas.get_one(f"/courses/{course_id}/files/{file_id}")
+            except _ITEM_UNAVAILABLE:
+                continue  # deleted or hidden since the module listed it
+            ref = _file_ref(file_id, detail, module)
+            if ref is not None:
+                files.append(ref)
     return files
 
 
@@ -229,7 +235,12 @@ def _read_pages(
 
     pages = []
     for slug, module in holder.items():
-        detail = canvas.get_one(f"/courses/{course_id}/pages/{quote(slug, safe='')}")
+        try:
+            detail = canvas.get_one(
+                f"/courses/{course_id}/pages/{quote(slug, safe='')}"
+            )
+        except _ITEM_UNAVAILABLE:
+            continue  # deleted or unpublished since the module listed it
         pages.append(
             Page(
                 page_id=detail["page_id"],

@@ -2,7 +2,7 @@
 
 import json
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 from typing import Any
 
@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from modules.agent.agent_threads.mention_note import NamedFile, mention_note
 from modules.agent.agent_threads.scope_note import NAMED_PATHS, scope_note, shown_scope
+from modules.agent.agent_threads.today_note import TODAY_NOTE
 from modules.agent.thread_folder.layout import SOURCES
 from modules.agent.thread_folder.scope_paths import scope_paths
 from modules.artifacts.models import Artifact
@@ -24,6 +25,7 @@ from modules.source_scope.thread_scope import (
     thread_scope,
     thread_ticks,
 )
+from modules.today.workspace import is_today_workspace
 from shared.config import get_storage_settings
 
 
@@ -39,9 +41,21 @@ class TurnSources:
     note: str | None
     shown: dict[str, Any] | None
     mention_note: str | None = None
+    # Only the Today chat's turns carry it: what that chat is for.
+    today_note: str | None = None
 
 
 def turn_sources(
+    session: Session, thread: ChatThread, payload: MessageCreate
+) -> TurnSources:
+    """The turn's sources, with the Today chat's note when it is that chat's turn."""
+    sources = _scoped_sources(session, thread, payload)
+    if is_today_workspace(session, thread.workspace_id):
+        return replace(sources, today_note=TODAY_NOTE)
+    return sources
+
+
+def _scoped_sources(
     session: Session, thread: ChatThread, payload: MessageCreate
 ) -> TurnSources:
     """A sent scope, or a sent id list, is stored; else the stored scope holds.

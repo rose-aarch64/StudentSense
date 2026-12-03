@@ -49,8 +49,9 @@ The conventions every table follows are in [`shared/db.py`](../../surfsense_loca
 | `has_unkeyed_imported_threads` | true only when a message signature identifies chat history imported before hosted thread ids were retained; re-import claims a uniquely matching legacy thread and otherwise leaves that history untouched |
 | `icon` | from `0040`, nullable: a slug the interface maps to a picture, shown as initials when null or unknown |
 | `folder_id` | from `0040`, nullable foreign key to `workspace_folders`, `ON DELETE SET NULL` |
+| `hidden` | from `0043`, false by default: true only for the one workspace the Today chat lives in ([`today.md`](today.md#the-hidden-workspace)). Every listing a person sees skips it |
 
-The API seeds one workspace, "My Workspace", at startup when none exists. Deleting a workspace first stops its plugin runs ([`stop_workspace_runs.py`](../../surfsense_local/backend/modules/plugins/bundles/stop_workspace_runs.py)), then cascades its documents, threads, artifacts and runs.
+The API seeds one workspace, "My Workspace", at startup when no visible one exists. Deleting a workspace first stops its plugin runs ([`stop_workspace_runs.py`](../../surfsense_local/backend/modules/plugins/bundles/stop_workspace_runs.py)), then cascades its documents, threads, artifacts and runs.
 
 ### `workspace_folders`
 
@@ -209,6 +210,8 @@ From `0037`. A task with a due date and a done time ([`todos.md`](todos.md)).
 | `id`, `created_at`, `updated_at` | |
 | `workspace_id` | foreign key to `workspaces`, cascading, nullable: a task about no class has none; indexed by `todos_workspace` |
 | `title` | 1 to 500 characters after trimming |
+| `subject`, `description` | nullable text, from `0042`: a label to group tasks by, and longer notes |
+| `priority` | `low`, `medium` or `high`, defaulting to `medium`, from `0042`. SQLite adds the column without its `CHECK`, so the API's validation is what keeps other values out |
 | `due_at`, `done_at` | nullable, UTC: `done_at` set means done |
 | `source` | `manual` or `canvas`, defaulting to `manual` |
 | `source_key` | nullable: how a source finds its task again, such as `assignment:31`. Unique with `source`, so manual tasks, which have none, may repeat |
@@ -472,6 +475,8 @@ erDiagram
 | `0039` | `0039_canvas_links.py` | `canvas_links`, unique on `(kind, canvas_id)`; downgrading drops it |
 | `0040` | `0040_workspace_folders.py` | `workspace_folders`; `workspaces.icon` and `workspaces.folder_id`, added in place because a batch rebuild of `workspaces` cascade-deleted its chats; downgrading drops them in place and keeps every workspace |
 | `0041` | `0041_canvas_auto_refresh.py` | `canvas_connection.auto_refresh`, `refreshed_at` and `refresh_error`, added with `ALTER TABLE ADD COLUMN` and dropped in place; downgrading keeps the connection |
+| `0042` | `0042_todo_subject_priority_description.py` | `todos.subject`, `priority` and `description`, added in place; downgrading drops them |
+| `0043` | `0043_workspace_hidden.py` | `workspaces.hidden`, added in place; downgrading drops it |
 
 - Before the API applies a pending revision to an existing database, `upgrade_to_head` writes a `VACUUM INTO` copy to `<data>/backups/<from>-<to>.db` (via `.partial`, renamed once complete) and keeps the newest two ([`migration_snapshot.py`](../../surfsense_local/backend/shared/migration_snapshot.py)). A new database or one at head writes none. If the copy fails, nothing migrates and the API start fails with the reason. To restore: quit SurfSense, replace `surfsense.db` with the snapshot, and start the app.
 - Migrations run on every API start and are idempotent. Autogenerate is off: it renders a rename as a drop plus an add, which deletes a column's data silently, and `env.py` carries no `target_metadata`, so it cannot be used by accident.

@@ -4,9 +4,13 @@ import type {
   TurnSources,
   UnavailablePlugin,
 } from "@/features/agent/api"
+import type { TodayAction } from "@/features/today/api"
 
 export type UiAction =
   | { action: "open_document"; document_id: number }
+  // The Today chat taking the page to a workspace: every step in one frame, so
+  // the page has them all before it leaves the chat.
+  | { action: "go_to_workspace"; steps: TodayAction[] }
   | {
       action: "select_sources"
       all: boolean

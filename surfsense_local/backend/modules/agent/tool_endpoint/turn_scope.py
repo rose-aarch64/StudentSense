@@ -17,6 +17,7 @@ from modules.agent.tool_endpoint.tool import ToolCallError
 from modules.chat.models import AgentEngineKind, ChatThread
 from modules.source_scope.resolve import resolve_scope
 from modules.source_scope.thread_scope import thread_scope
+from modules.today.workspace import is_today_workspace
 from shared.config import get_storage_settings
 
 # Past this many, a refusal points at sources/ instead: 5,000 ids are about 30 KB.
@@ -41,6 +42,8 @@ class TurnScope:
     # Every Claude model reads images; opencode's model is read again at each use,
     # as the user can switch it while a tool runs.
     on_claude_code: bool = False
+    # The thread is the Today chat's, whose tools reach every workspace.
+    today: bool = False
 
     def reads_images(self) -> bool:
         """Whether the thread's model reads images now, so a tool returning them is offered."""
@@ -88,6 +91,7 @@ def thread_turn_scope(session: Session, workspace_id: int, thread_id: int) -> Tu
         folder,
         frozenset(resolved.ids),
         on_claude_code=thread.agent_engine is AgentEngineKind.CLAUDE_CODE,
+        today=is_today_workspace(session, workspace_id),
     )
 
 

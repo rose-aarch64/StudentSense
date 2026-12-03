@@ -64,7 +64,12 @@ def create_todo(payload: TodoCreate, session: SessionDep) -> Todo:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "workspace not found")
 
     todo = Todo(
-        title=payload.title, due_at=payload.due_at, workspace_id=payload.workspace_id
+        title=payload.title,
+        subject=payload.subject,
+        priority=payload.priority,
+        description=payload.description,
+        due_at=payload.due_at,
+        workspace_id=payload.workspace_id,
     )
     session.add(todo)
     # The id and the timestamps are assigned by the database, and the response
@@ -83,6 +88,12 @@ def update_todo(todo: TodoDep, payload: TodoUpdate, session: SessionDep) -> Todo
 
     if "title" in changed:
         todo.title = payload.title
+    if "subject" in changed:
+        todo.subject = payload.subject
+    if "priority" in changed:
+        todo.priority = payload.priority
+    if "description" in changed:
+        todo.description = payload.description
     if "due_at" in changed:
         todo.due_at = payload.due_at
     if "done" in changed:

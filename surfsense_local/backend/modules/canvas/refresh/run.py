@@ -102,7 +102,9 @@ def _write(
     """One class in one short transaction; false when a racing sync got there first."""
     with factory() as session:
         try:
-            sync_tasks(session, workspace_id, assignments, revive=False)
+            # No subjects: the refresh reads only courses and assignments. A task
+            # it makes is tagged by the next full sync.
+            sync_tasks(session, workspace_id, assignments, {}, revive=False)
             session.commit()
         except IntegrityError:
             session.rollback()

@@ -17,7 +17,8 @@ export function CompactSources({
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  selectedCount: number
+  // Null while nothing is ticked, which means every source.
+  selectedCount: number | null
   children: ReactNode
 }) {
   const listId = useId()
@@ -38,13 +39,18 @@ export function CompactSources({
         className="flex min-h-12 w-full shrink-0 items-center gap-2 px-4 text-left text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
       >
         <span className="min-w-0 flex-1 truncate">
-          {intl.formatMessage(
-            {
-              id: "dashboard_compact_sources_button",
-              defaultMessage: "Sources ({count, number} selected)",
-            },
-            { count: selectedCount }
-          )}
+          {selectedCount === null
+            ? intl.formatMessage({
+                id: "dashboard_compact_sources_all_button",
+                defaultMessage: "Sources (all)",
+              })
+            : intl.formatMessage(
+                {
+                  id: "dashboard_compact_sources_button",
+                  defaultMessage: "Sources ({count, number} selected)",
+                },
+                { count: selectedCount }
+              )}
         </span>
         <ChevronDownIcon
           className={cn(

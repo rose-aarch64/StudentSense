@@ -12,6 +12,9 @@ function task(overrides: Partial<Todo> = {}): Todo {
     id: 1,
     workspace_id: null,
     title: "Read ch. 4",
+    subject: null,
+    priority: "medium",
+    description: null,
     due_at: null,
     done_at: null,
     done: false,
@@ -65,6 +68,9 @@ function stubTodos(initial: Todo[]) {
         id: nextId++,
         title: body.title,
         due_at: body.due_at ?? null,
+        subject: body.subject ?? null,
+        priority: body.priority ?? "medium",
+        description: body.description ?? null,
       })
       tasks = [...tasks, created]
       return Response.json(created, { status: 201 })
@@ -76,8 +82,11 @@ function stubTodos(initial: Todo[]) {
         t.id === Number(one[1])
           ? {
               ...t,
-              done: body.done,
-              done_at: body.done ? "2026-11-24T12:00:00Z" : null,
+              ...body,
+              ...("done" in body && {
+                done: body.done,
+                done_at: body.done ? "2026-11-24T12:00:00Z" : null,
+              }),
             }
           : t
       )
@@ -364,5 +373,117 @@ describe("to-do dialog sections", () => {
     await user.click(screen.getByRole("button", { name: /Done/ }))
 
     expect(screen.getByText("Finished essay")).toBeTruthy()
+  })
+
+  it("adds a task with a subject, priority and description", async () => {
+    const fetches = stubTodos([])
+    const user = userEvent.setup()
+    renderDialog()
+
+    await user.type(await screen.findByPlaceholderText("Add a task"), "Essay")
+    await user.type(
+      screen.getByRole("combobox", { name: "Subject" }),
+      "World/Peace in the pacific"
+    )
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Priority" }),
+      "high"
+    )
+    await user.type(
+      screen.getByRole("textbox", { name: "Description" }),
+      "Read ch. 4 first"
+    )
+    await user.click(screen.getByRole("button", { name: "Add" }))
+
+    await screen.findByText("Essay")
+    expect(sentBody(fetches, "POST")).toEqual({
+      title: "Essay",
+      subject: "World/Peace in the pacific",
+      priority: "high",
+      description: "Read ch. 4 first",
+    })
+  })
+
+  it("leaves a blank subject and the default priority out of the request", async () => {
+    const fetches = stubTodos([])
+    const user = userEvent.setup()
+    renderDialog()
+
+    await user.type(await screen.findByPlaceholderText("Add a task"), "Quiz")
+    await user.type(screen.getByRole("combobox", { name: "Subject" }), "   ")
+    await user.click(screen.getByRole("button", { name: "Add" }))
+
+    await screen.findByText("Quiz")
+    expect(sentBody(fetches, "POST")).toEqual({ title: "Quiz" })
+  })
+
+  it("shows a task's subject, its high-priority mark and a truncated description", async () => {
+    stubTodos([
+      task({
+        id: 1,
+        title: "Essay",
+        subject: "World/Peace in the pacific",
+        priority: "high",
+        description: "A very long note ".repeat(40),
+      }),
+    ])
+    renderDialog()
+
+    expect(await screen.findByText("World/Peace in the pacific")).toBeTruthy()
+    expect(screen.getByText("High priority")).toBeTruthy()
+    expect(
+      screen.getByText(/A very long note/).className
+    ).toContain("truncate")
+  })
+
+  it("keeps a long subject from pushing the title out of its row", async () => {
+    stubTodos([
+      task({
+        id: 1,
+        title: "Short Assignment",
+        subject: "2026/FA War/Peac/Pacific (HIST 3301)/Short Assignments",
+        description: "Complete this lab",
+        due_at: "2026-11-30T05:00:00Z",
+      }),
+    ])
+    renderDialog()
+
+    const title = await screen.findByText("Short Assignment")
+    const subject = screen.getByText(/2026\/FA War/)
+    // The title takes the room the row has; the subject and the note give way.
+    expect(title.className).toContain("truncate")
+    expect(title.className).toContain("min-w-0")
+    expect(subject.className).toContain("truncate")
+    expect(subject.className).toContain("max-w-full")
+    // The subject sits on its own line under the title, not beside it.
+    expect(subject.parentElement).not.toBe(title.parentElement)
+  })
+
+  it("edits a task from its row and saves the changes", async () => {
+    const fetches = stubTodos([
+      task({ id: 1, title: "Essay", subject: "Bio", description: "full text" }),
+    ])
+    const user = userEvent.setup()
+    renderDialog()
+
+    await user.click(await screen.findByRole("button", { name: "Edit Essay" }))
+    const subject = screen.getByRole("combobox", { name: "Subject" })
+    expect((screen.getByRole("textbox", { name: "Description" }) as HTMLTextAreaElement).value).toBe("full text")
+    await user.clear(subject)
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Priority" }),
+      "low"
+    )
+    await user.click(screen.getByRole("button", { name: "Save" }))
+
+    await waitFor(() =>
+      expect(sentBody(fetches, "PATCH")).toEqual({
+        title: "Essay",
+        due_at: null,
+        subject: null,
+        priority: "low",
+        description: "full text",
+      })
+    )
   })
 })

@@ -67,7 +67,13 @@ def write_course(
     filed, not fetched: the files left over are the caller's to download.
     """
     written = CourseWrite()
-    sync_tasks(session, workspace_id, snapshot.assignments, revive=fresh_workspace)
+    sync_tasks(
+        session,
+        workspace_id,
+        snapshot.assignments,
+        snapshot.subjects,
+        revive=fresh_workspace,
+    )
     folders: dict[int, Folder] = {}
 
     def module_folder(module: Module) -> Folder:

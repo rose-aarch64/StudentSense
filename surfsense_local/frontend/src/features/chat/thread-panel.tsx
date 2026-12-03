@@ -191,7 +191,7 @@ export function ThreadPanel({
   providerAvailable: boolean
   notice?: ReactNode
   blockedPlaceholder?: string
-  sourceCount: number
+  sourceCount: number | null
   onCitation: (chunkId: number) => void
   onModelSetup: () => void
   onModelSelected: (selection: ModelSelection) => void

@@ -4,10 +4,15 @@ import { requestJson, requestVoid } from "@/lib/api"
 
 export type TodoSource = "manual" | "canvas"
 
+export type TodoPriority = "low" | "medium" | "high"
+
 export type Todo = {
   id: number
   workspace_id: number | null
   title: string
+  subject: string | null
+  priority: TodoPriority
+  description: string | null
   due_at: string | null
   done_at: string | null
   done: boolean
@@ -17,7 +22,13 @@ export type Todo = {
   updated_at: string
 }
 
-export type NewTodo = { title: string; due_at?: string }
+export type NewTodo = {
+  title: string
+  due_at?: string
+  subject?: string
+  priority?: TodoPriority
+  description?: string
+}
 
 export function createTodo(
   input: NewTodo,
@@ -31,7 +42,15 @@ export function createTodo(
   })
 }
 
-export type TodoChange = { done: boolean }
+/** What a PATCH may change. A null subject or description clears it. */
+export type TodoChange = {
+  done?: boolean
+  title?: string
+  due_at?: string | null
+  subject?: string | null
+  priority?: TodoPriority
+  description?: string | null
+}
 
 export function updateTodo(
   id: number,

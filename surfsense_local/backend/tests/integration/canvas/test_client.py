@@ -131,7 +131,7 @@ def test_a_next_link_to_another_host_is_never_followed(site: Site) -> None:
 
 def test_a_file_download_never_carries_the_canvas_token(site: Site) -> None:
     """Canvas signs the link and it may sit on another host, so the token stays home."""
-    data = download(f"{site.base}/signed")
+    data = download(f"{site.base}/signed", limit=1000)
 
     assert data == b"%PDF-bytes"
     assert all("authorization" not in r.headers for r in site.asked)

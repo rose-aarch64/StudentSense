@@ -158,3 +158,72 @@ def test_manual_tasks_carry_no_key_and_may_repeat(engine: Engine) -> None:
     with factory() as session:
         session.add_all([Todo(title="a"), Todo(title="a")])
         session.commit()
+
+
+async def test_a_task_defaults_to_medium_priority_and_no_subject(
+    client: AsyncClient,
+) -> None:
+    task = (await client.post("/todos", json={"title": "x"})).json()
+
+    assert task["priority"] == "medium"
+    assert task["subject"] is None
+    assert task["description"] is None
+
+
+async def test_subject_priority_and_description_round_trip(
+    client: AsyncClient,
+) -> None:
+    created = await client.post(
+        "/todos",
+        json={
+            "title": "Essay",
+            "subject": "World/Peace in the pacific",
+            "priority": "high",
+            "description": "Read ch. 4 first",
+        },
+    )
+
+    assert created.status_code == 201
+    listed = (await client.get("/todos")).json()[0]
+    assert listed["subject"] == "World/Peace in the pacific"
+    assert listed["priority"] == "high"
+    assert listed["description"] == "Read ch. 4 first"
+
+
+async def test_patch_changes_and_clears_the_new_fields(client: AsyncClient) -> None:
+    task = (
+        await client.post(
+            "/todos",
+            json={"title": "x", "subject": "Bio", "description": "notes"},
+        )
+    ).json()
+
+    changed = await client.patch(
+        f"/todos/{task['id']}", json={"priority": "low", "subject": None}
+    )
+
+    assert changed.status_code == 200
+    body = changed.json()
+    assert body["priority"] == "low"
+    assert body["subject"] is None
+    assert body["description"] == "notes"
+
+
+async def test_blank_subject_and_unknown_priority_are_rejected(
+    client: AsyncClient,
+) -> None:
+    blank = await client.post("/todos", json={"title": "x", "subject": "   "})
+    unknown = await client.post("/todos", json={"title": "x", "priority": "urgent"})
+    nulled = await client.post("/todos", json={"title": "x", "priority": None})
+
+    assert blank.status_code == 422
+    assert unknown.status_code == 422
+    assert nulled.status_code == 422
+
+
+async def test_the_board_carries_the_new_fields(client: AsyncClient) -> None:
+    await client.post("/todos", json={"title": "x", "priority": "high"})
+
+    board = (await client.get("/todos/board")).json()
+
+    assert board["undated"][0]["priority"] == "high"

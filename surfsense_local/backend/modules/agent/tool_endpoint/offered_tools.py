@@ -16,12 +16,15 @@ from modules.agent.tool_endpoint.confirm_job import CONFIRM_JOB, confirm_listing
 from modules.agent.tool_endpoint.convert_document import CONVERT_DOCUMENT
 from modules.agent.tool_endpoint.create_artifact import CREATE_ARTIFACT
 from modules.agent.tool_endpoint.find_sources import FIND_SOURCES
+from modules.agent.tool_endpoint.go_to_workspace import GO_TO_WORKSPACE
 from modules.agent.tool_endpoint.list_images import LIST_IMAGES
+from modules.agent.tool_endpoint.list_open_todos import LIST_OPEN_TODOS
 from modules.agent.tool_endpoint.make_image import MAKE_IMAGE
 from modules.agent.tool_endpoint.open_document import OPEN_DOCUMENT
 from modules.agent.tool_endpoint.pdf_form import PDF_FORM
 from modules.agent.tool_endpoint.pdf_pages import PDF_PAGES
 from modules.agent.tool_endpoint.pdf_stamp import PDF_STAMP
+from modules.agent.tool_endpoint.read_any_source import READ_ANY_SOURCE
 from modules.agent.tool_endpoint.read_document import READ_DOCUMENT
 from modules.agent.tool_endpoint.read_web_page import READ_WEB_PAGE
 from modules.agent.tool_endpoint.read_youtube_transcript import (
@@ -31,6 +34,7 @@ from modules.agent.tool_endpoint.render_document import RENDER_DOCUMENT
 from modules.agent.tool_endpoint.revise_document import REVISE_DOCUMENT
 from modules.agent.tool_endpoint.run_job import RUN_JOB, job_listing
 from modules.agent.tool_endpoint.save_page import SAVE_PAGE
+from modules.agent.tool_endpoint.search_all_sources import SEARCH_ALL_SOURCES
 from modules.agent.tool_endpoint.search_other_sources import SEARCH_OTHER_SOURCES
 from modules.agent.tool_endpoint.search_sources import SEARCH_SOURCES
 from modules.agent.tool_endpoint.search_web import SEARCH_WEB
@@ -79,6 +83,10 @@ TOOLS: dict[str, Tool] = {
         READ_YOUTUBE_TRANSCRIPT,
         RUN_JOB,
         CONFIRM_JOB,
+        SEARCH_ALL_SOURCES,
+        READ_ANY_SOURCE,
+        LIST_OPEN_TODOS,
+        GO_TO_WORKSPACE,
     )
 }
 
@@ -92,6 +100,8 @@ def listings(scope: TurnScope) -> list[dict[str, Any]]:
     reads = scope.reads_images()
     shown = []
     for tool in TOOLS.values():
+        if tool.today_only and not scope.today:
+            continue
         if tool is RUN_JOB or tool is CONFIRM_JOB:
             listing = job_listing() if tool is RUN_JOB else confirm_listing()
             if listing is not None:
@@ -122,6 +132,10 @@ async def call(
     try:
         # Even a tool needing no sources writes into, or reads for, its thread.
         scope.require_known()
+        if tool.today_only and not scope.today:
+            raise ToolCallError(
+                "This tool is only for the Today chat, which reaches every workspace."
+            )
         if tool.needs_image_input and not scope.reads_images():
             raise ToolCallError(
                 "The selected model cannot read images, so this tool cannot show it "

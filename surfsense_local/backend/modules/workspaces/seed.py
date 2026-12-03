@@ -7,7 +7,10 @@ from modules.workspaces.models import Workspace
 
 def ensure_default_workspace(session: Session) -> None:
     """A local install always owns one workspace to open into on first launch."""
-    if session.scalar(select(Workspace.id).limit(1)) is None:
+    if (
+        session.scalar(select(Workspace.id).where(Workspace.hidden.is_(False)).limit(1))
+        is None
+    ):
         workspace = Workspace(name="My Workspace")
         session.add(workspace)
         session.flush()

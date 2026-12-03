@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react"
 
 import { useStableCallback } from "@/hooks/use-stable-callback"
 
+import type { TodayAction } from "@/features/today/api"
+
 import type { UiAction } from "../sse"
 import { onRunFrame } from "./run-store"
 
@@ -13,6 +15,8 @@ type UiActionHandlers = {
     add: boolean,
     folderIds: number[]
   ) => void
+  // Only the Today chat's page has one: the other chats never get the frame.
+  goTo?: (steps: TodayAction[]) => void
 }
 
 /**
@@ -26,6 +30,7 @@ export function useUiActions(
 ): void {
   const handle = useStableCallback((action: UiAction) => {
     if (action.action === "open_document") handlers.open(action.document_id)
+    else if (action.action === "go_to_workspace") handlers.goTo?.(action.steps)
     else
       handlers.select(
         action.all,

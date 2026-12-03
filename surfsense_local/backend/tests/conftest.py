@@ -54,6 +54,15 @@ REAL_MODELS = next(
     _DEFAULT_MODELS,
 )
 
+_UNIT = Path(__file__).parent / "unit"
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """CI selects `-m unit`, so a unit test with no marker would never run there."""
+    for item in items:
+        if _UNIT in item.path.parents:
+            item.add_marker(pytest.mark.unit)
+
 
 @pytest.fixture
 async def client(engine: Engine) -> AsyncGenerator[AsyncClient, None]:

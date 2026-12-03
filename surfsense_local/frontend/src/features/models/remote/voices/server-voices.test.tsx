@@ -151,6 +151,13 @@ describe("a server audio model's voices", () => {
   })
 })
 
+/** A voiced line. Built from bytes: jsdom's Blob has no stream(), which Response needs. */
+function clip() {
+  return new Response(new Uint8Array([1]), {
+    headers: { "content-type": "audio/wav" },
+  })
+}
+
 /** The element the app plays through, which jsdom cannot: records and is driven. */
 class FakeAudio {
   static made: FakeAudio[] = []
@@ -199,7 +206,7 @@ function hearing(refused: string[] = []) {
       tests.push(voice)
       return refused.includes(voice)
         ? Response.json({ detail: `refused ${voice}` }, { status: 502 })
-        : new Response(new Blob(["clip"], { type: "audio/wav" }))
+        : clip()
     })
   )
   return tests
@@ -260,7 +267,7 @@ describe("a server that names its voices", () => {
       vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
         if (String(input).endsWith("/speech-test")) {
           tests.push(JSON.parse(String(init?.body)).voice)
-          return new Response(new Blob(["clip"], { type: "audio/wav" }))
+          return clip()
         }
         return Response.json({
           connection_id: 7,

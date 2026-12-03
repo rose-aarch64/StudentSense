@@ -53,7 +53,18 @@ export function useSourceScope(
         ? [document.id]
         : []
     )
-    return { ticks, includedDocumentIds, scope: scopeOf(marks, index) }
+    const ticked = scopeOf(marks, index)
+    // Nothing ticked is not "no sources": the chat searches every one.
+    const searchesAll =
+      !ticked.all &&
+      ticked.folder_ids.length === 0 &&
+      ticked.document_ids.length === 0
+    return {
+      ticks,
+      includedDocumentIds,
+      scope: searchesAll ? { ...ticked, all: true } : ticked,
+      searchesAll,
+    }
   }, [documents, index, marks])
 
   // Stable: they reach every row of the memoized tree.

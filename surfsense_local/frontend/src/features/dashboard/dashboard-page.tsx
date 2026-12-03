@@ -74,9 +74,10 @@ import type { Workspace, WorkspaceFolder } from "@/features/workspaces/api"
 import { useWorkspaces } from "@/features/workspaces/use-workspaces"
 import { useStartupReveal } from "@/features/startup/use-startup-reveal"
 import { useUiActions } from "@/features/chat/runs/use-ui-actions"
+import type { TodayAction } from "@/features/today/api"
 import { applyActions } from "@/features/today/apply-actions"
 import { TodayPage } from "@/features/today/today-page"
-import { useToday } from "@/features/today/use-today"
+import { useTodayWorkspace } from "@/features/today/use-today-workspace"
 import { useStableCallback } from "@/hooks/use-stable-callback"
 import { onStorageSettingsRequested } from "@/features/storage/open-storage-settings"
 import { intl } from "@/i18n/intl"
@@ -145,6 +146,7 @@ function WorkspaceDashboard({
   modelsVisited,
   compactRail,
   onOpenToday,
+  today,
 }: {
   workspace: Workspace
   selection: ModelSelection | null
@@ -167,6 +169,9 @@ function WorkspaceDashboard({
   compactRail?: ReactNode
   // Today is a page that takes this workspace's place.
   onOpenToday: () => void
+  // Set when this is Today's own hidden workspace: its chat is shown alone, and
+  // the agent can take the page to another workspace.
+  today?: { onBack: () => void; onGoTo: (steps: TodayAction[]) => void }
 }) {
   const reveal = useStartupReveal()
   const compact = useCompactLayout()
@@ -277,6 +282,7 @@ function WorkspaceDashboard({
   useUiActions(chat.activeThreadId, {
     open: openSourcePreview,
     select: sources.selectDocuments,
+    goTo: today?.onGoTo,
   })
   const toggleSourcePreview = useStableCallback((documentId: number) => {
     const next = sourcePreviewId === documentId ? null : documentId
@@ -651,7 +657,9 @@ function WorkspaceDashboard({
         onModelSelected={onModelSelected}
         onRetry={chat.retry}
         onNewChat={startNewChat}
-        sourceCount={sources.includedDocumentIds.length}
+        sourceCount={
+          sources.searchesAll ? null : sources.includedDocumentIds.length
+        }
         mentionables={mentionables}
         onUploadSources={(files) => void sources.upload(files)}
         isUploadingSources={sources.isUploading}
@@ -683,6 +691,20 @@ function WorkspaceDashboard({
       onOpenLicense={openLicense}
     />
   )
+  // Today: this workspace's chat alone, under the day. It holds no sources of
+  // its own, so there is no sources panel, Studio or detail to lay out.
+  if (today) {
+    return (
+      <OfficeOfferContext.Provider value={officeOffer}>
+        <CanvasFileLinksProvider files={NO_FILES} onOpen={openSourcePreview}>
+          <OpenArtifactContext.Provider value={openArtifact}>
+            <TodayPage onBack={today.onBack}>{renderChat(null, null)}</TodayPage>
+            {jobsDialog}
+          </OpenArtifactContext.Provider>
+        </CanvasFileLinksProvider>
+      </OfficeOfferContext.Provider>
+    )
+  }
   // Narrower than the desktop layout fits: one column with the sidebar and the
   // detail as full-screen sheets. The desktop's JSX below is left as it is.
   if (compact) {
@@ -701,7 +723,9 @@ function WorkspaceDashboard({
               rail={compactRail}
               sidebar={sidebarNode}
               sources={sourcesList}
-              selectedSourceCount={sources.includedDocumentIds.length}
+              selectedSourceCount={
+                sources.searchesAll ? null : sources.includedDocumentIds.length
+              }
               drawerOpen={drawerOpen}
               onDrawerClose={closeDrawer}
               detail={detailNode}
@@ -935,16 +959,13 @@ export function DashboardPage({
 }) {
   const compact = useCompactLayout()
   const workspaces = useWorkspaces(initialWorkspaces, initialFolders)
-  // Today replaces the workspace while it is open. Its conversation lives here,
-  // above the workspace, so leaving and coming back keeps it.
+  // Today replaces the workspace while it is open: its own hidden workspace's
+  // chat, whose thread is saved like any other, so leaving keeps it.
   const [todayOpen, setTodayOpen] = useState(false)
-  const today = useToday((actions) => {
-    // A reply that lands after the person went back is theirs to read in the
-    // conversation: acting on it would move them, or tick sources under a
-    // workspace that has already read its ticks.
-    if (!todayOpen) return
+  const todayWorkspace = useTodayWorkspace(todayOpen).data
+  const goTo = useStableCallback((steps: TodayAction[]) => {
     // The ticks and the preview are saved first, and the workspace reads them as it mounts.
-    const target = applyActions(actions)
+    const target = applyActions(steps)
     if (target === null) return
     workspaces.select(target)
     setTodayOpen(false)
@@ -1074,6 +1095,9 @@ export function DashboardPage({
     )
   }
 
+  // What the page shows: Today's hidden workspace while Today is open.
+  const shown = todayOpen && todayWorkspace ? todayWorkspace : workspaces.activeWorkspace
+
   // Beside the columns on a desktop, in the sidebar's sheet on a phone.
   const rail = (
     <WorkspaceRail
@@ -1102,13 +1126,16 @@ export function DashboardPage({
     <NewChatModeProvider>
       <DashboardShell>
         {compact ? null : rail}
-        {todayOpen ? (
-          <TodayPage today={today} onBack={() => setTodayOpen(false)} />
-        ) : (
+        {todayOpen && !todayWorkspace ? null : (
           <WorkspaceDashboard
-            key={workspaces.activeWorkspace.id}
+            key={shown.id}
             compactRail={compact ? rail : undefined}
-            workspace={workspaces.activeWorkspace}
+            workspace={shown}
+            today={
+              todayOpen
+                ? { onBack: () => setTodayOpen(false), onGoTo: goTo }
+                : undefined
+            }
             selection={usableSelection}
             providerAvailable={providerAvailable}
             modelIssue={issue}

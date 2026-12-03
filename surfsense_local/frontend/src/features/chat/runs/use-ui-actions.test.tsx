@@ -59,6 +59,43 @@ describe("useUiActions", () => {
     await stream.drop()
   })
 
+  it("takes the page where the Today chat asked, once, with every step", async () => {
+    const handlers = { open: vi.fn(), select: vi.fn(), goTo: vi.fn() }
+    renderHook(() => useUiActions(THREAD, handlers))
+    const stream = run()
+    const steps = [
+      {
+        action: "switch_workspace",
+        workspace_id: 2,
+        workspace_name: "Bio",
+        document_ids: [],
+        all: false,
+        title: null,
+      },
+      {
+        action: "open_document",
+        workspace_id: 2,
+        workspace_name: "Bio",
+        document_ids: [9],
+        all: false,
+        title: "Lecture 9",
+      },
+    ]
+
+    stream.send(1, {
+      type: "ui-action",
+      run: "run-a",
+      action: "go_to_workspace",
+      steps,
+    })
+    await settle()
+
+    expect(handlers.goTo).toHaveBeenCalledTimes(1)
+    expect(handlers.goTo).toHaveBeenCalledWith(steps)
+    expect(handlers.open).not.toHaveBeenCalled()
+    await stream.drop()
+  })
+
   it("ignores another thread's frames", async () => {
     const handlers = { open: vi.fn(), select: vi.fn() }
     renderHook(() => useUiActions(8, handlers))

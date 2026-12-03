@@ -228,10 +228,10 @@ async def test_a_run_that_stops_partway_keeps_the_lines_before_it(
     await connect(client, canvas_site)
     real = sync_run.read_course
 
-    def flaky(canvas: canvas_client.CanvasClient, course_id: int):
+    def flaky(canvas: canvas_client.CanvasClient, course_id: int, course_name: str):
         if course_id == 2:
             raise canvas_client.CanvasUnreachableError("down")
-        return real(canvas, course_id)
+        return real(canvas, course_id, course_name)
 
     monkeypatch.setattr(sync_run, "read_course", flaky)
 

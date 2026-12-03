@@ -40,11 +40,27 @@ function scopeFor(workspaceId: number) {
 afterEach(() => localStorage.clear())
 
 describe("useSourceScope", () => {
-  it("starts with no source ticked", () => {
+  it("starts with no source ticked, which searches every source", () => {
     const { result } = scopeFor(1)
 
     expect(result.current.includedDocumentIds).toEqual([])
+    expect(result.current.searchesAll).toBe(true)
+    expect(result.current.scope.all).toBe(true)
+  })
+
+  it("narrows to what is ticked, and opens up again when nothing is", () => {
+    const { result } = scopeFor(1)
+
+    act(() => result.current.setFolderIncluded(2, true))
+
+    expect(result.current.searchesAll).toBe(false)
     expect(result.current.scope.all).toBe(false)
+    expect(result.current.scope.folder_ids).toEqual([2])
+
+    act(() => result.current.setFolderIncluded(2, false))
+
+    expect(result.current.searchesAll).toBe(true)
+    expect(result.current.scope.all).toBe(true)
   })
 
   it("keeps a workspace's ticks when the app opens again", () => {
