@@ -10,7 +10,7 @@ import {
   type Answer,
 } from "@/features/jobs/stub-jobs-api"
 import { useRefreshModels } from "@/features/models/models-query"
-import { render } from "@/test-utils"
+import { render, stubFullscreen } from "@/test-utils"
 
 import type { Artifact } from "./api"
 import { ArtifactPanel } from "./artifact-panel"
@@ -56,12 +56,37 @@ function ChooseInSettings() {
   )
 }
 
+let fullscreen: ReturnType<typeof stubFullscreen> | null = null
+
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  fullscreen?.restore()
+  fullscreen = null
 })
 
 describe("artifact panel", () => {
+  it("offers full screen for an artifact", async () => {
+    fullscreen = stubFullscreen()
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json(summary("Saturn is a gas giant.", 1)))
+    )
+
+    render(
+      <ArtifactPanel
+        artifactId={12}
+        artifacts={[]}
+        onOpenVersion={vi.fn()}
+        onRefine={vi.fn()}
+        onClose={vi.fn()}
+      />
+    )
+
+    expect(await screen.findByText("Weekly summary")).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Full screen" })).toBeTruthy()
+  })
+
   it("loads an artifact into the detail rail", async () => {
     const onClose = vi.fn()
     vi.stubGlobal(

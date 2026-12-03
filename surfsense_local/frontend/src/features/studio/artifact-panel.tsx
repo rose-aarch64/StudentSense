@@ -155,6 +155,7 @@ export function ArtifactPanel({
             }))
       }
       titleClassName="select-none"
+      fullscreenable
       ariaLabel={intl.formatMessage({
         id: "studio_artifact_panel_aria",
         defaultMessage: "Artifact",

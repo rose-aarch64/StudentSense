@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, screen, waitFor } from "@testing-library/react"
 
-import { render } from "@/test-utils"
+import { render, stubFullscreen } from "@/test-utils"
 
 import { CitationPanel } from "./citation-panel"
 
@@ -32,12 +32,24 @@ function showChunk(content: string) {
   return screen.findByText("Cited chunk")
 }
 
+let fullscreen: ReturnType<typeof stubFullscreen> | null = null
+
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  fullscreen?.restore()
+  fullscreen = null
 })
 
 describe("a cited chunk", () => {
+  it("has no full screen button, since it shows an excerpt, not a document", async () => {
+    fullscreen = stubFullscreen()
+
+    await showChunk("A short excerpt.")
+
+    expect(screen.queryByRole("button", { name: "Full screen" })).toBeNull()
+  })
+
   it("reads as formatted text, not as markdown", async () => {
     await showChunk(
       "## Hydro power\n\n[China](https://en.wikipedia.org/wiki/China) produced **the most**."

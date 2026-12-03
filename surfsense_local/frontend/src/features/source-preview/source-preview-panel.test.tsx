@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
-import { render } from "@/test-utils"
+import { render, stubFullscreen } from "@/test-utils"
 
 import { SourcePreviewPanel } from "./source-preview-panel"
 
@@ -18,9 +18,34 @@ const NOTE = {
   folder_id: 1,
 }
 
+let fullscreen: ReturnType<typeof stubFullscreen> | null = null
+
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  fullscreen?.restore()
+  fullscreen = null
+})
+
+describe("the source preview", () => {
+  it("offers full screen for a document", () => {
+    fullscreen = stubFullscreen()
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(new Uint8Array(), { status: 200 }))
+    )
+
+    render(
+      <SourcePreviewPanel
+        workspaceId={1}
+        document={NOTE}
+        onOpen={vi.fn()}
+        onClose={vi.fn()}
+      />
+    )
+
+    expect(screen.getByRole("button", { name: "Full screen" })).toBeTruthy()
+  })
 })
 
 describe("the source preview in the Docker image", { tags: ["docker"] }, () => {

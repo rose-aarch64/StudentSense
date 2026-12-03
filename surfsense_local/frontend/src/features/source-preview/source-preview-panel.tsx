@@ -31,6 +31,7 @@ export function SourcePreviewPanel({
     <DetailPanel
       title={document.title}
       titleClassName="select-none"
+      fullscreenable
       ariaLabel={intl.formatMessage({
         id: "source_preview_panel_aria",
         defaultMessage: "Source preview",
