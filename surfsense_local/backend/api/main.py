@@ -32,6 +32,7 @@ from modules.canvas.refresh.schedule import refreshing_periodically
 from modules.canvas.router import router as canvas_router
 from modules.canvas.runlog.log import RunLog
 from modules.google_tasks.router import router as google_tasks_router
+from modules.google_tasks.schedule import pushing_periodically
 from modules.chat.interrupted_turns import settle_interrupted_turns
 from modules.chat.router import router as chat_router
 from modules.chat.runs.registry import ChatRuns
@@ -180,6 +181,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             # Not a licence loop: it reads the user's own school, and only once
             # the user has switched it on.
             refreshing_periodically(session_factory),
+            # Likewise the user's own Google account, and only once signed in with
+            # the push on.
+            pushing_periodically(session_factory),
         ):
             yield
     finally:
