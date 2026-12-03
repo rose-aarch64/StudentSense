@@ -1,0 +1,134 @@
+import httpx
+
+TIMEOUT_SECONDS = 30
+TOKEN_URL = "https://oauth2.googleapis.com/token"
+TASKS_URL = "https://tasks.googleapis.com/tasks/v1"
+# Not in the Tasks reference; these are Google's standard quota reasons.
+_RATE_REASONS = {"rateLimitExceeded", "userRateLimitExceeded", "quotaExceeded"}
+
+
+class GoogleRefusedError(Exception):
+    """The sign-in no longer works: the refresh token was refused, or access was."""
+
+
+class GoogleRateLimitedError(Exception):
+    """Google asked us to slow down."""
+
+
+class GoogleNotFoundError(Exception):
+    """Google answered 404: the list or task is gone."""
+
+
+class GoogleUnreachableError(Exception):
+    """No usable answer: the network failed or Google answered something unexpected."""
+
+
+def _reasons(response: httpx.Response) -> set[str]:
+    try:
+        errors = response.json()["error"]["errors"]
+        return {error["reason"] for error in errors}
+    except (ValueError, KeyError, TypeError):
+        return set()
+
+
+def _check(response: httpx.Response) -> httpx.Response:
+    status = response.status_code
+    if response.is_success:
+        return response
+    if status == 429 or (status == 403 and _reasons(response) & _RATE_REASONS):
+        raise GoogleRateLimitedError
+    if status in (401, 403):
+        raise GoogleRefusedError
+    if status == 404:
+        raise GoogleNotFoundError
+    raise GoogleUnreachableError(f"Google answered {status}")
+
+
+def _send(http: httpx.Client, method: str, url: str, **kwargs) -> httpx.Response:
+    try:
+        return _check(http.request(method, url, **kwargs))
+    except httpx.HTTPError as error:
+        raise GoogleUnreachableError(type(error).__name__) from error
+
+
+def refresh_access_token(
+    client_id: str,
+    client_secret: str,
+    refresh_token: str,
+    *,
+    transport: httpx.BaseTransport | None = None,
+) -> str:
+    """A short-lived access token for the saved refresh token."""
+    with httpx.Client(timeout=TIMEOUT_SECONDS, transport=transport) as http:
+        try:
+            response = http.post(
+                TOKEN_URL,
+                data={
+                    "grant_type": "refresh_token",
+                    "client_id": client_id,
+                    "client_secret": client_secret,
+                    "refresh_token": refresh_token,
+                },
+            )
+        except httpx.HTTPError as error:
+            raise GoogleUnreachableError(type(error).__name__) from error
+    # The token endpoint answers a dead refresh token with 400 invalid_grant.
+    if response.status_code == 400:
+        raise GoogleRefusedError
+    return _check(response).json()["access_token"]
+
+
+class TasksClient:
+    """Google Tasks, for the one list SurfSense owns."""
+
+    def __init__(
+        self, access_token: str, *, transport: httpx.BaseTransport | None = None
+    ) -> None:
+        self._http = httpx.Client(
+            base_url=TASKS_URL,
+            headers={"Authorization": f"Bearer {access_token}"},
+            timeout=TIMEOUT_SECONDS,
+            transport=transport,
+        )
+
+    def __enter__(self) -> "TasksClient":
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self._http.close()
+
+    def find_list(self, title: str) -> str | None:
+        """The id of the list named `title`, following every page of lists."""
+        params: dict[str, str] = {}
+        while True:
+            page = _send(self._http, "GET", "/users/@me/lists", params=params).json()
+            for item in page.get("items", []):
+                if item["title"] == title:
+                    return item["id"]
+            if "nextPageToken" not in page:
+                return None
+            params = {"pageToken": page["nextPageToken"]}
+
+    def create_list(self, title: str) -> str:
+        response = _send(self._http, "POST", "/users/@me/lists", json={"title": title})
+        return response.json()["id"]
+
+    def insert(self, list_id: str, body: dict) -> str:
+        """A new task; fields that are None are left out, as a new task has none."""
+        present = {key: value for key, value in body.items() if value is not None}
+        response = _send(self._http, "POST", f"/lists/{list_id}/tasks", json=present)
+        return response.json()["id"]
+
+    def patch(self, list_id: str, task_id: str, body: dict) -> None:
+        """Brings a task in line with `body`, a None clearing the field.
+
+        Google documents neither that null clears a field nor that a reopened
+        task must have `completed` cleared; both are what the API is known to take.
+        """
+        sent = dict(body)
+        if sent.get("status") == "needsAction":
+            sent["completed"] = None
+        _send(self._http, "PATCH", f"/lists/{list_id}/tasks/{task_id}", json=sent)
+
+    def delete(self, list_id: str, task_id: str) -> None:
+        _send(self._http, "DELETE", f"/lists/{list_id}/tasks/{task_id}")
