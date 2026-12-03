@@ -19,6 +19,7 @@ from modules.google_tasks.client import (
 from modules.google_tasks.consent import require_google
 from modules.google_tasks.mapping import content_hash, task_body
 from modules.google_tasks.models import GoogleTaskLink, GoogleTasksConnection
+from modules.google_tasks.pull import apply_google
 from modules.todos.models import Todo
 from shared.secrets import UnreadableSecretError, decrypt
 
@@ -135,6 +136,9 @@ def _push(
     )
     with TasksClient(access, transport=transport) as google:
         list_id = _ensure_list(factory, google, credentials.list_id)
+        # Read before pushing, so a change made in Google is adopted first and a
+        # push cannot undo it. Google is read with no session open.
+        apply_google(factory, google.list_tasks(list_id))
         bodies, links = _snapshot(factory)
         for todo_id, body in bodies.items():
             _push_todo(factory, google, list_id, todo_id, body, links.get(todo_id))
@@ -200,7 +204,12 @@ def _push_todo(
             task_id = google.insert(list_id, body)
     with factory() as session:
         session.merge(
-            GoogleTaskLink(todo_id=todo_id, google_task_id=task_id, content_hash=digest)
+            GoogleTaskLink(
+                todo_id=todo_id,
+                google_task_id=task_id,
+                content_hash=digest,
+                google_done=body["status"] == "completed",
+            )
         )
         session.commit()
 

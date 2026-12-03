@@ -68,9 +68,10 @@ def test_a_new_todo_is_inserted_and_linked(factory: Factory, google: FakeGoogle)
 
 
 @signed_in_and_allowed
-def test_an_unchanged_todo_makes_no_tasks_request(
+def test_an_unchanged_todo_makes_no_write_request(
     factory: Factory, google: FakeGoogle
 ) -> None:
+    """A pass still reads Google's list, but changes nothing in it."""
     add_todo(factory)
     run(factory, google)
     google.requests.clear()
@@ -78,7 +79,7 @@ def test_an_unchanged_todo_makes_no_tasks_request(
     result = run(factory, google)
 
     assert result == push.PushResult(pushed=0, deleted=0, error=None)
-    assert google.task_requests() == []
+    assert google.writes() == []
 
 
 @signed_in_and_allowed
@@ -257,8 +258,8 @@ def test_a_rate_limit_stops_the_pass_and_the_next_pass_finishes(
 ) -> None:
     first = add_todo(factory, "One")
     second = add_todo(factory, "Two")
-    # Requests: find list, create list, insert One, then insert Two is the 4th.
-    google.rate_limit_from = 4
+    # Requests: find list, create list, read the list, insert One, then insert Two is the 5th.
+    google.rate_limit_from = 5
 
     result = run(factory, google)
 

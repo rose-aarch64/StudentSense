@@ -48,6 +48,42 @@ class FakeGoogle:
     def task_requests(self) -> list[tuple[str, str]]:
         return [r for r in self.requests if r[1].startswith("/lists/")]
 
+    def writes(self) -> list[tuple[str, str]]:
+        """The requests that change a task or a list: everything but a read."""
+        return [r for r in self.requests if r[0] != "GET" and r[1] != "token"]
+
+    def add_task(self, list_id: str, **fields: object) -> str:
+        """A task made in Google, as the phone makes one."""
+        task_id = self._next_id("P")
+        self.tasks[list_id][task_id] = {"title": "", "status": "needsAction", **fields}
+        return task_id
+
+    def set_status(self, task_id: str, status: str) -> None:
+        """A tick or an untick made in Google, as the phone makes one."""
+        for in_list in self.tasks.values():
+            if task_id in in_list:
+                in_list[task_id]["status"] = status
+                if status == "completed":
+                    in_list[task_id]["completed"] = "2026-12-02T08:15:00.000Z"
+                else:
+                    in_list[task_id].pop("completed", None)
+
+    def _listing(self, list_id: str, params: httpx.QueryParams) -> httpx.Response:
+        """tasks.list: a ticked task comes back only with `showHidden`, 100 a page."""
+        both = params.get("showCompleted") == "true" and params.get("showHidden") == "true"
+        items = [
+            {"id": task_id, **body}
+            for task_id, body in self.tasks[list_id].items()
+            if task_id not in self.soft_deleted
+            and (body.get("status") != "completed" or both)
+        ]
+        start = int(params.get("pageToken", 0))
+        size = int(params.get("maxResults", 20))
+        page: dict = {"items": items[start : start + size]}
+        if start + size < len(items):
+            page["nextPageToken"] = str(start + size)
+        return httpx.Response(200, json=page)
+
     def _next_id(self, prefix: str) -> str:
         self._ids += 1
         return f"{prefix}{self._ids}"
@@ -91,6 +127,8 @@ class FakeGoogle:
         if match is None or match["list"] not in self.lists:
             return httpx.Response(404, json={})
         in_list = self.tasks[match["list"]]
+        if request.method == "GET" and match["task"] is None:
+            return self._listing(match["list"], request.url.params)
         if request.method == "POST":
             task_id = self._next_id("T")
             in_list[task_id] = json.loads(request.content)
