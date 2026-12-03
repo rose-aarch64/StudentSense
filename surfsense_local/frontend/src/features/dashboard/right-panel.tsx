@@ -11,11 +11,14 @@ import { cn } from "@/lib/utils"
 // sidebar, so this panel has exactly one thing to show and no switcher.
 export function RightPanel({
   inspect,
+  todos,
   studio,
   artifacts,
   toggle,
 }: {
   inspect: ReactNode
+  /** The to-do panel, above Studio; absent where the column has no room for it. */
+  todos?: ReactNode
   studio: ReactNode
   artifacts: ReactNode
   /** Room on Studio's heading line for what sits in its corner; a preview's header has none. */
@@ -32,29 +35,34 @@ export function RightPanel({
         defaultMessage: "Workspace artifacts",
       })}
     >
-      {/* Same heading, spacing and placement as the left sidebar's
+      {todos}
+      {/* Studio on its own half, so the to-do panel above it and a collapse of
+          that panel only change how tall this section is. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-5">
+        {/* Same heading, spacing and placement as the left sidebar's
           "SurfSense" header — Studio's format cards start exactly where
           "New chat" does over there, so they don't need a heading of
           their own. */}
-      <header className="shrink-0">
-        <ColumnHeader className="justify-between">
-          <h2 className="truncate px-1 font-heading text-lg font-medium text-foreground select-none">
-            Studio
-          </h2>
-          {toggle}
-        </ColumnHeader>
-        <div {...reveal} className={cn("px-3 pt-2", reveal.className)}>
-          {studio}
+        <header className="shrink-0">
+          <ColumnHeader className="justify-between">
+            <h2 className="truncate px-1 font-heading text-lg font-medium text-foreground select-none">
+              Studio
+            </h2>
+            {toggle}
+          </ColumnHeader>
+          <div {...reveal} className={cn("px-3 pt-2", reveal.className)}>
+            {studio}
+          </div>
+        </header>
+        <div
+          {...reveal}
+          className={cn(
+            "min-h-0 min-w-0 flex-1 overflow-hidden px-3",
+            reveal.className
+          )}
+        >
+          {artifacts}
         </div>
-      </header>
-      <div
-        {...reveal}
-        className={cn(
-          "min-h-0 min-w-0 flex-1 overflow-hidden px-3",
-          reveal.className
-        )}
-      >
-        {artifacts}
       </div>
     </aside>
   )

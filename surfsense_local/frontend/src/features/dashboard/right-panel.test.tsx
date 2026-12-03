@@ -26,6 +26,38 @@ describe("the right panel", () => {
     ).toBe(true)
   })
 
+  it("stacks the to-do panel above Studio", () => {
+    render(
+      <RightPanel
+        inspect={null}
+        todos={<p>to-do panel</p>}
+        studio={null}
+        artifacts={null}
+      />
+    )
+
+    expect(
+      screen
+        .getByText("to-do panel")
+        .compareDocumentPosition(
+          screen.getByRole("heading", { name: "Studio" })
+        ) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+  })
+
+  it("shows no to-do panel over a citation or a Studio result", () => {
+    render(
+      <RightPanel
+        inspect={<p>A preview</p>}
+        todos={<p>to-do panel</p>}
+        studio={null}
+        artifacts={null}
+      />
+    )
+
+    expect(screen.queryByText("to-do panel")).toBeNull()
+  })
+
   it("shows no toggle over a citation or a Studio result", () => {
     render(
       <RightPanel

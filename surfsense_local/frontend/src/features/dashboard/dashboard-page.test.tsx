@@ -27,6 +27,10 @@ import {
 } from "./chrome-prefs"
 import { DashboardPage } from "./dashboard-page"
 
+// These stubs answer every path they do not know with `[]`, which is not a
+// board; the panel has its own tests, and dashboard-compact.test.tsx mounts it.
+vi.mock("@/features/todos/todo-panel", () => ({ TodoPanel: () => null }))
+
 const workspace = {
   id: 1,
   name: "My Workspace",

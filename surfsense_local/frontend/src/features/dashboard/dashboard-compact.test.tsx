@@ -3,6 +3,7 @@ import { act, cleanup, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { boardOf, task } from "@/features/todos/test-board"
 import { render } from "@/test-utils"
 
 import { DashboardPage } from "./dashboard-page"
@@ -65,6 +66,17 @@ function phoneServer() {
     if (path.includes("/chat/threads")) return Response.json([])
     if (path.includes("/documents?")) return Response.json([])
     return Response.json({ detail: "not found" }, { status: 404 })
+  })
+}
+
+/** The phone's server plus one open task, "Read ch. 4". */
+function todoServer() {
+  const server = phoneServer()
+  return vi.fn(async (input: RequestInfo | URL) => {
+    if (String(input) === "/todos/board") {
+      return Response.json(boardOf([task()]))
+    }
+    return server(input)
   })
 }
 
@@ -314,6 +326,29 @@ describe("the dashboard on a phone", () => {
         }
       )
     ).toBeTruthy()
+  })
+
+  it("has no to-do panel on a phone", async () => {
+    stubMedia(true)
+    vi.stubGlobal("fetch", todoServer())
+    page()
+    await screen.findByRole("textbox", { name: "Message" })
+
+    expect(screen.queryByRole("heading", { name: "To-do" })).toBeNull()
+  })
+
+  it("shows the to-do list in the right column on a desktop, without opening the dialog", async () => {
+    stubMedia(false)
+    vi.stubGlobal("fetch", todoServer())
+    page()
+    await screen.findByRole("textbox", { name: "Message" })
+
+    expect(screen.getByRole("heading", { name: "To-do" })).toBeTruthy()
+    expect(screen.getByRole("heading", { name: "Studio" })).toBeTruthy()
+    expect(
+      await screen.findByRole("checkbox", { name: "Read ch. 4" })
+    ).toBeTruthy()
+    expect(screen.queryByRole("dialog")).toBeNull()
   })
 
   it("has no Studio header button on a desktop width", async () => {

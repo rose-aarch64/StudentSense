@@ -63,6 +63,7 @@ import { SourcePreviewPanel } from "@/features/source-preview/source-preview-pan
 import { ArtifactList } from "@/features/studio/artifact-list"
 import { ArtifactPanel } from "@/features/studio/artifact-panel"
 import { OpenArtifactContext } from "@/features/studio/open-artifact"
+import { TodoPanel } from "@/features/todos/todo-panel"
 import {
   OFFICE_FORMATS,
   OfficeOfferContext,
@@ -884,8 +885,15 @@ function WorkspaceDashboard({
             <RightPanelRail open={rightPanelOpen}>
               <div id={RIGHT_PANEL_ID} className="h-full min-h-0">
                 <RightPanel
-                  toggle={
-                    IN_CONTAINER ? <CornerToggleSlot className="-mr-1" /> : null
+                  // The corner toggle sits on the top heading line: the to-do's.
+                  todos={
+                    <TodoPanel
+                      toggle={
+                        IN_CONTAINER ? (
+                          <CornerToggleSlot className="-mr-1" />
+                        ) : null
+                      }
+                    />
                   }
                   inspect={detailNode}
                   studio={studioPanelNode}
