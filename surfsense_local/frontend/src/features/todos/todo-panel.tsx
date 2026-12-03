@@ -39,7 +39,6 @@ export function TodoPanel({ toggle }: { toggle?: ReactNode }) {
           {title}
         </h2>
         <div className="flex items-center gap-1">
-          {toggle}
           <Button
             type="button"
             variant="ghost"
@@ -60,6 +59,8 @@ export function TodoPanel({ toggle }: { toggle?: ReactNode }) {
           >
             <ChevronDownIcon className={cn(!open && "-rotate-90")} />
           </Button>
+          {/* Last, where the corner toggle is pinned over this line's end. */}
+          {toggle}
         </div>
       </ColumnHeader>
       {open ? (

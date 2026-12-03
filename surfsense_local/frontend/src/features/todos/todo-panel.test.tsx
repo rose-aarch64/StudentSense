@@ -61,6 +61,21 @@ describe("the to-do panel", () => {
     expect(screen.queryByPlaceholderText("Add a task")).toBeNull()
   })
 
+  it("leaves the heading line's last place to the toggle, which the corner toggle sits over", () => {
+    stubTodos([])
+
+    render(
+      <TodoPanel toggle={<button type="button">Hide right panel</button>} />
+    )
+
+    const collapse = screen.getByRole("button", { name: "Collapse to-do" })
+    const toggle = screen.getByRole("button", { name: "Hide right panel" })
+    expect(
+      collapse.compareDocumentPosition(toggle) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+  })
+
   it("puts the toggle on its heading line", () => {
     stubTodos([])
 
