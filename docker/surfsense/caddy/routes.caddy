@@ -19,6 +19,11 @@ route {
 	handle /plugins/oauth/callback {
 		reverse_proxy 127.0.0.1:{$SURFSENSE_API_PORT}
 	}
+	# Where Google returns a Google Tasks sign-in: a Desktop client redirects to
+	# loopback on the published port. Outside /api, so it needs no session.
+	handle /google-tasks/callback {
+		reverse_proxy 127.0.0.1:{$SURFSENSE_API_PORT}
+	}
 	# The instance's own OAuth client document, which a provider fetches on its
 	# public domain; the API answers 404 elsewhere.
 	handle /plugins/oauth/client.json {

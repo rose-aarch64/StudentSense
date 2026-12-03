@@ -84,6 +84,75 @@ test("opens OpenAI's sign-in page only when it redirects back to this machine", 
   assert.equal(allowedExternalUrl("https://auth.openai.com/log-in"), null)
 })
 
+test("opens Google's sign-in page only when it returns to the API's loopback callback", () => {
+  const signIn = (
+    redirect: string,
+    extra: Record<string, string> = {},
+    origin = "https://accounts.google.com/o/oauth2/v2/auth"
+  ) =>
+    `${origin}?${new URLSearchParams({
+      response_type: "code",
+      client_id: "client-1.apps.googleusercontent.com",
+      redirect_uri: redirect,
+      scope: "https://www.googleapis.com/auth/tasks",
+      state: "Abc_def-0123456789xyz",
+      code_challenge: "x".repeat(43),
+      code_challenge_method: "S256",
+      access_type: "offline",
+      prompt: "consent",
+      ...extra,
+    })}`
+  const loopback = signIn("http://127.0.0.1:53111/google-tasks/callback")
+  assert.equal(allowedExternalUrl(loopback), loopback)
+
+  assert.equal(
+    allowedExternalUrl(signIn("https://evil.example/google-tasks/callback")),
+    null
+  )
+  assert.equal(
+    allowedExternalUrl(signIn("http://127.0.0.1:53111/callback")),
+    null
+  )
+  assert.equal(
+    allowedExternalUrl(signIn("http://localhost:53111/google-tasks/callback")),
+    null
+  )
+  assert.equal(
+    allowedExternalUrl(
+      signIn("http://127.0.0.1:53111/google-tasks/callback", {
+        code_challenge_method: "plain",
+      })
+    ),
+    null
+  )
+  assert.equal(
+    allowedExternalUrl(
+      signIn("http://127.0.0.1:53111/google-tasks/callback", { state: "" })
+    ),
+    null
+  )
+  assert.equal(
+    allowedExternalUrl(
+      signIn(
+        "http://127.0.0.1:53111/google-tasks/callback",
+        {},
+        "https://accounts.google.com.evil.example/o/oauth2/v2/auth"
+      )
+    ),
+    null
+  )
+  assert.equal(
+    allowedExternalUrl(
+      signIn(
+        "http://127.0.0.1:53111/google-tasks/callback",
+        {},
+        "https://accounts.google.com/other"
+      )
+    ),
+    null
+  )
+})
+
 test("opens a plugin's sign-in page only when it comes back to SurfSense with PKCE", () => {
   const signIn = (redirect: string, extra: Record<string, string> = {}) =>
     `https://auth.notes.example/authorize?${new URLSearchParams({

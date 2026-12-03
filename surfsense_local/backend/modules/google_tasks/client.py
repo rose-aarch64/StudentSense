@@ -51,6 +51,20 @@ def _send(http: httpx.Client, method: str, url: str, **kwargs) -> httpx.Response
         raise GoogleUnreachableError(type(error).__name__) from error
 
 
+def _token_request(
+    data: dict[str, str], transport: httpx.BaseTransport | None
+) -> dict:
+    with httpx.Client(timeout=TIMEOUT_SECONDS, transport=transport) as http:
+        try:
+            response = http.post(TOKEN_URL, data=data)
+        except httpx.HTTPError as error:
+            raise GoogleUnreachableError(type(error).__name__) from error
+    # The token endpoint answers a dead refresh token or a spent code with 400.
+    if response.status_code == 400:
+        raise GoogleRefusedError
+    return _check(response).json()
+
+
 def refresh_access_token(
     client_id: str,
     client_secret: str,
@@ -59,23 +73,45 @@ def refresh_access_token(
     transport: httpx.BaseTransport | None = None,
 ) -> str:
     """A short-lived access token for the saved refresh token."""
-    with httpx.Client(timeout=TIMEOUT_SECONDS, transport=transport) as http:
-        try:
-            response = http.post(
-                TOKEN_URL,
-                data={
-                    "grant_type": "refresh_token",
-                    "client_id": client_id,
-                    "client_secret": client_secret,
-                    "refresh_token": refresh_token,
-                },
-            )
-        except httpx.HTTPError as error:
-            raise GoogleUnreachableError(type(error).__name__) from error
-    # The token endpoint answers a dead refresh token with 400 invalid_grant.
-    if response.status_code == 400:
+    return _token_request(
+        {
+            "grant_type": "refresh_token",
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "refresh_token": refresh_token,
+        },
+        transport,
+    )["access_token"]
+
+
+def exchange_code(
+    client_id: str,
+    client_secret: str,
+    code: str,
+    verifier: str,
+    redirect_uri: str,
+    *,
+    transport: httpx.BaseTransport | None = None,
+) -> str:
+    """The refresh token an authorization code buys.
+
+    Google sends none when it did not ask for offline access afresh, so an
+    answer without one is a refused sign-in.
+    """
+    answer = _token_request(
+        {
+            "grant_type": "authorization_code",
+            "code": code,
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "redirect_uri": redirect_uri,
+            "code_verifier": verifier,
+        },
+        transport,
+    )
+    if not answer.get("refresh_token"):
         raise GoogleRefusedError
-    return _check(response).json()["access_token"]
+    return answer["refresh_token"]
 
 
 class TasksClient:

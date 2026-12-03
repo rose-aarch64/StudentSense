@@ -2,7 +2,8 @@
 // project's own GitHub repository, its Discord invite, an OpenRouter model's
 // page, where OpenRouter names a speech model's voices, and OpenAI's sign-in
 // page for a ChatGPT subscription, Claude Code's install guide for a Claude
-// plan, and a plugin provider's sign-in page that returns to SurfSense. Anything else is dropped so a crafted link in content
+// plan, a plugin provider's sign-in page that returns to SurfSense, and Google's sign-in
+// page for Google Tasks. Anything else is dropped so a crafted link in content
 // cannot open arbitrary pages.
 const SITE_HOSTS = new Set(["surfsense.com", "www.surfsense.com"])
 const REPO_PATH = "/MODSetter/SurfSense"
@@ -49,6 +50,24 @@ function isPluginSignIn(parsed: URL): boolean {
   )
 }
 
+// Google's sign-in page for the Google Tasks push, which returns its code, with
+// PKCE, to the API's own loopback callback: no other redirect gets the code.
+const GOOGLE_AUTHORIZE = "/o/oauth2/v2/auth"
+const GOOGLE_CALLBACK = /^http:\/\/127\.0\.0\.1:\d{4,5}\/google-tasks\/callback$/
+
+function isGoogleSignIn(parsed: URL): boolean {
+  if (parsed.hostname !== "accounts.google.com") return false
+  if (parsed.pathname !== GOOGLE_AUTHORIZE) return false
+  const query = parsed.searchParams
+  return (
+    query.get("response_type") === "code" &&
+    query.get("code_challenge_method") === "S256" &&
+    Boolean(query.get("code_challenge")) &&
+    Boolean(query.get("state")) &&
+    GOOGLE_CALLBACK.test(query.get("redirect_uri") ?? "")
+  )
+}
+
 export function allowedExternalUrl(url: string): string | null {
   let parsed: URL
   try {
@@ -79,6 +98,7 @@ export function allowedExternalUrl(url: string): string | null {
   if (parsed.href === CLAUDE_CODE_SETUP) return parsed.href
   if (isLoopbackSignIn(parsed)) return parsed.href
   if (isPluginSignIn(parsed)) return parsed.href
+  if (isGoogleSignIn(parsed)) return parsed.href
   return null
 }
 

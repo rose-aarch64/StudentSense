@@ -1,9 +1,13 @@
 import re
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
 
 import httpx
 import pytest
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy import Engine
+
+from api.main import create_app
 from sqlalchemy.orm import Session, sessionmaker
 
 from modules.egress.models import EgressDestination
@@ -24,6 +28,10 @@ class FakeGoogle:
     # Every request, as (method, path); the token endpoint's path is "token".
     requests: list[tuple[str, str]] = field(default_factory=list)
     token_ok: bool = True
+    # The refresh token an authorization code buys; None for a response without one.
+    issued_refresh: str | None = "new-refresh"
+    # The form of every request to the token endpoint.
+    token_forms: list[dict[str, str]] = field(default_factory=list)
     # The 1-based count of Tasks requests from which every one is answered 429.
     rate_limit_from: int | None = None
     _count: int = 0
@@ -42,9 +50,14 @@ class FakeGoogle:
     def _handle(self, request: httpx.Request) -> httpx.Response:
         if request.url.host == "oauth2.googleapis.com":
             self.requests.append((request.method, "token"))
-            if not self.token_ok:
+            form = dict(httpx.QueryParams(request.content.decode()))
+            self.token_forms.append(form)
+            if not self.token_ok or form.get("code") == "bad-code":
                 return httpx.Response(400, json={"error": "invalid_grant"})
-            return httpx.Response(200, json={"access_token": "access"})
+            answer = {"access_token": "access"}
+            if form["grant_type"] == "authorization_code" and self.issued_refresh:
+                answer["refresh_token"] = self.issued_refresh
+            return httpx.Response(200, json=answer)
         path = request.url.path.removeprefix("/tasks/v1")
         self.requests.append((request.method, path))
         self._count += 1
@@ -91,6 +104,20 @@ def google() -> FakeGoogle:
 @pytest.fixture
 def factory(engine: Engine) -> sessionmaker[Session]:
     return create_session_factory(engine)
+
+
+@pytest.fixture
+async def gclient(
+    engine: Engine, google: FakeGoogle
+) -> AsyncGenerator[AsyncClient, None]:
+    """The app over this test's database, with Google replaced by the fake."""
+    app = create_app()
+    app.state.session_factory = create_session_factory(engine)
+    app.state.google_transport = google.transport()
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        yield client
 
 
 @pytest.fixture

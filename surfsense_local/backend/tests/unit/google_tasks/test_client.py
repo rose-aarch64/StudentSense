@@ -9,6 +9,7 @@ from modules.google_tasks.client import (
     GoogleRefusedError,
     GoogleUnreachableError,
     TasksClient,
+    exchange_code,
     refresh_access_token,
 )
 
@@ -133,6 +134,46 @@ def test_refresh_access_token_maps_invalid_grant_to_refused() -> None:
 
     with pytest.raises(GoogleRefusedError):
         refresh_access_token("cid", "s", "r", transport=httpx.MockTransport(handler))
+
+
+def test_exchange_code_returns_the_refresh_token() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        form = dict(httpx.QueryParams(request.content.decode()))
+        assert form == {
+            "grant_type": "authorization_code",
+            "code": "the-code",
+            "client_id": "cid",
+            "client_secret": "secret",
+            "redirect_uri": "http://127.0.0.1:1/google-tasks/callback",
+            "code_verifier": "verifier",
+        }
+        return _answer(200, {"access_token": "a", "refresh_token": "kept"})
+
+    token = exchange_code(
+        "cid",
+        "secret",
+        "the-code",
+        "verifier",
+        "http://127.0.0.1:1/google-tasks/callback",
+        transport=httpx.MockTransport(handler),
+    )
+    assert token == "kept"
+
+
+def test_exchange_code_without_a_refresh_token_is_refused() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return _answer(200, {"access_token": "a"})
+
+    with pytest.raises(GoogleRefusedError):
+        exchange_code("cid", "s", "c", "v", "http://r", transport=httpx.MockTransport(handler))
+
+
+def test_exchange_code_maps_invalid_grant_to_refused() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return _answer(400, {"error": "invalid_grant"})
+
+    with pytest.raises(GoogleRefusedError):
+        exchange_code("cid", "s", "c", "v", "http://r", transport=httpx.MockTransport(handler))
 
 
 def test_a_429_is_rate_limited() -> None:

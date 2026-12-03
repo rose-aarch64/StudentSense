@@ -31,6 +31,7 @@ from modules.artifacts.studio_documents.router import router as refine_router
 from modules.canvas.refresh.schedule import refreshing_periodically
 from modules.canvas.router import router as canvas_router
 from modules.canvas.runlog.log import RunLog
+from modules.google_tasks.router import router as google_tasks_router
 from modules.chat.interrupted_turns import settle_interrupted_turns
 from modules.chat.router import router as chat_router
 from modules.chat.runs.registry import ChatRuns
@@ -293,6 +294,7 @@ def create_app() -> FastAPI:
     app.include_router(persona_router)
     app.include_router(today_router)
     app.include_router(canvas_router)
+    app.include_router(google_tasks_router)
     app.include_router(documents_router)
     app.include_router(web_sources_router)
     app.include_router(search_server_router)
