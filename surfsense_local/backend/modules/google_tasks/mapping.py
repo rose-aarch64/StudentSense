@@ -1,9 +1,13 @@
 import hashlib
 import json
-from datetime import datetime
+from datetime import UTC, date, datetime, time
 
-from modules.todos.board.layout import local_time
+from modules.todos.board.layout import BOARD_ZONE, local_time
 from modules.todos.models import Todo, TodoPriority
+
+# What a to-do's route allows; the database does not enforce either.
+TITLE_MAX = 500
+DESCRIPTION_MAX = 5000
 
 
 def due_date(due_at: datetime | None) -> str | None:
@@ -42,3 +46,47 @@ def task_body(todo: Todo) -> dict:
 
 def content_hash(body: dict) -> str:
     return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+
+
+def due_at_from(due: str | None) -> datetime | None:
+    """A Google `due` as a to-do's `due_at`: 11:59 PM on that date in the board's zone.
+
+    Google keeps only the date, and a to-do's due moment is read back through the
+    board's zone, so the end of that day maps to the same date and shows as due
+    that day, as a Canvas due time does. The moment is stored naive, in UTC.
+    """
+    if due is None:
+        return None
+    end_of_day = datetime.combine(date.fromisoformat(due[:10]), time(23, 59), BOARD_ZONE)
+    return end_of_day.astimezone(UTC).replace(tzinfo=None)
+
+
+def google_body(task: dict) -> dict:
+    """A Google task in the shape of `task_body`, so the two hash alike when equal."""
+    return {
+        "title": task.get("title", ""),
+        "notes": task.get("notes") or None,
+        "due": task.get("due") or None,
+        "status": task.get("status", "needsAction"),
+    }
+
+
+def todo_fields(task: dict, now: datetime) -> dict | None:
+    """What a new to-do takes from a Google task, or None while its title is blank."""
+    title = (task.get("title") or "").strip()
+    if not title:
+        return None
+    notes_text = task.get("notes") or ""
+    done = task.get("status") == "completed"
+    completed = task.get("completed")
+    return {
+        "title": title[:TITLE_MAX],
+        # A blank description is refused by the route, so a blank note is none.
+        "description": notes_text[:DESCRIPTION_MAX] if notes_text.strip() else None,
+        "due_at": due_at_from(task.get("due")),
+        "done_at": (
+            datetime.fromisoformat(completed).astimezone(UTC) if completed else now
+        )
+        if done
+        else None,
+    }
