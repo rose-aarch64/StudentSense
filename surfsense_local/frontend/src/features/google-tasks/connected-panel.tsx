@@ -119,7 +119,7 @@ export function ConnectedPanel({ status }: { status: ConnectionStatus }) {
               {intl.formatMessage({
                 id: "google_tasks_auto_push_body",
                 defaultMessage:
-                  "Copies your to-do list to Google every 15 minutes while SurfSense is running.",
+                  "Copies your to-do list to Google every 5 minutes while SurfSense is running.",
               })}
             </p>
             <PushLine status={status} />

@@ -79,6 +79,33 @@ def completed_at(task: dict, now: datetime) -> datetime:
     return now
 
 
+def google_updated(task: dict) -> datetime | None:
+    """When Google says a task last changed, or None when it names no time."""
+    stamp = task.get("updated")
+    return datetime.fromisoformat(stamp).astimezone(UTC) if stamp else None
+
+
+def adopt_google(todo: Todo, task: dict, now: datetime) -> None:
+    """Copy every mapped field of a Google task onto its to-do.
+
+    The date is kept when Google's is the same day, so the time of day survives.
+    shortcut: notes edited above the subject and priority lines land whole in the
+    description and settle after one more push, when a parser is worth writing.
+    """
+    body = google_body(task)
+    if body["title"].strip():
+        todo.title = body["title"].strip()[:TITLE_MAX]
+    if body["due"] != due_date(todo.due_at):
+        todo.due_at = due_at_from(body["due"])
+    if body["notes"] != notes(todo.subject, todo.priority, todo.description):
+        header = notes(todo.subject, todo.priority, None) or ""
+        text = (body["notes"] or "").removeprefix(header).lstrip("\n")
+        todo.description = text[:DESCRIPTION_MAX] if text.strip() else None
+    done = body["status"] == "completed"
+    if done != (todo.done_at is not None):
+        todo.done_at = completed_at(task, now) if done else None
+
+
 def todo_fields(task: dict, now: datetime) -> dict | None:
     """What a new to-do takes from a Google task, or None while its title is blank."""
     title = (task.get("title") or "").strip()

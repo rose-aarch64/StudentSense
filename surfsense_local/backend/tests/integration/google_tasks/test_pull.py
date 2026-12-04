@@ -17,7 +17,7 @@ NOW = datetime(2026, 12, 3, 12, 0, tzinfo=UTC)
 
 def make_todo(factory: Factory, title: str = "Lab 1", **fields: object) -> int:
     with factory() as session:
-        todo = Todo(title=title, priority=TodoPriority.MEDIUM, **fields)
+        todo = Todo(title=title, **{"priority": TodoPriority.MEDIUM, **fields})
         session.add(todo)
         session.commit()
         return todo.id
@@ -29,9 +29,12 @@ def make_link(
     google_id: str,
     *,
     done: bool | None,
-    hash_: str = "old",
+    hash_: str | None = None,
 ) -> None:
     with factory() as session:
+        todo = session.get(Todo, todo_id)
+        if hash_ is None:
+            hash_ = content_hash(task_body(todo)) if todo else "old"
         session.add(
             GoogleTaskLink(
                 todo_id=todo_id,
@@ -135,58 +138,100 @@ def test_a_phone_untick_marks_the_to_do_not_done(factory: Factory) -> None:
     assert links(factory)["G1"].google_done is False
 
 
-def test_a_phone_tick_on_a_to_do_edited_here_still_pushes_the_edit(factory: Factory) -> None:
-    """Review focus 1: the tick is adopted, and the title edit is not swallowed."""
-    todo_id = make_todo(factory, title="Lab, revised")
-    held = task("G1", title="Lab 1", status="completed", completed="2026-12-02T08:15:00.000Z")
-    make_link(factory, todo_id, "G1", done=False, hash_="old")
-
-    apply_google(factory, [held], now=NOW)
-
-    (todo,) = todos(factory)
-    link = links(factory)["G1"]
-    assert todo.done_at is not None
-    assert link.content_hash == content_hash(google_body(held))
-    assert link.content_hash != content_hash(task_body(todo))
+# What Google held when the pair last agreed: "Lab 1", open, no notes, no date.
+SYNCED = content_hash(google_body(task("G1")))
 
 
-def test_an_adopted_tick_with_nothing_else_changed_leaves_nothing_to_push(
-    factory: Factory,
-) -> None:
-    todo_id = make_todo(factory, title="Lab 1")
-    held = task("G1", title="Lab 1", status="completed", completed="2026-12-02T08:15:00.000Z")
+def test_a_phone_edit_of_title_date_and_notes_comes_back(factory: Factory) -> None:
+    todo_id = make_todo(
+        factory,
+        subject="Chem",
+        priority=TodoPriority.HIGH,
+        description="Bring goggles",
+    )
     make_link(factory, todo_id, "G1", done=False)
+    edited = task(
+        "G1",
+        title="Lab 2",
+        notes="Chem\nhigh priority\n\nBring goggles and gloves",
+        due="2026-12-05T00:00:00.000Z",
+    )
 
-    apply_google(factory, [held], now=NOW)
+    result = apply_google(factory, [edited], now=NOW)
 
+    assert result.adopted == 1
     (todo,) = todos(factory)
+    assert (todo.title, todo.description) == ("Lab 2", "Bring goggles and gloves")
+    assert (todo.subject, todo.priority) == ("Chem", TodoPriority.HIGH)
+    assert naive(todo.due_at) == datetime(2026, 12, 6, 4, 59)
     assert links(factory)["G1"].content_hash == content_hash(task_body(todo))
 
 
-def test_a_tick_on_both_sides_only_records_the_state(factory: Factory) -> None:
-    ticked_here = datetime(2026, 12, 1, 9, 0)
-    todo_id = make_todo(factory, done_at=ticked_here)
-    make_link(factory, todo_id, "G1", done=False)
+def test_a_phone_edit_made_after_the_edit_here_wins(factory: Factory) -> None:
+    todo_id = make_todo(
+        factory, title="Lab, revised", updated_at=datetime(2026, 12, 1, 9, 0)
+    )
+    make_link(factory, todo_id, "G1", done=False, hash_=SYNCED)
+    phone = task(
+        "G1",
+        title="Lab phone",
+        status="completed",
+        completed="2026-12-02T08:15:00.000Z",
+        updated="2026-12-02T08:15:00.000Z",
+    )
 
-    result = apply_google(factory, [task("G1", status="completed")], now=NOW)
+    result = apply_google(factory, [phone], now=NOW)
+
+    assert result.adopted == 1
+    (todo,) = todos(factory)
+    assert (todo.title, naive(todo.done_at)) == ("Lab phone", datetime(2026, 12, 2, 8, 15))
+    assert links(factory)["G1"].content_hash == content_hash(task_body(todo))
+
+
+def test_an_edit_here_made_after_the_phone_edit_wins_and_is_left_for_the_push(
+    factory: Factory,
+) -> None:
+    todo_id = make_todo(
+        factory, title="Lab, revised", updated_at=datetime(2026, 12, 3, 9, 0)
+    )
+    make_link(factory, todo_id, "G1", done=False, hash_=SYNCED)
+    phone = task(
+        "G1",
+        status="completed",
+        completed="2026-12-02T08:15:00.000Z",
+        updated="2026-12-02T08:15:00.000Z",
+    )
+
+    result = apply_google(factory, [phone], now=NOW)
 
     assert result.adopted == 0
     (todo,) = todos(factory)
-    assert naive(todo.done_at) == ticked_here
-    assert links(factory)["G1"].google_done is True
+    assert (todo.title, todo.done_at) == ("Lab, revised", None)
+    link = links(factory)["G1"]
+    assert link.content_hash == content_hash(google_body(phone))
+    assert link.content_hash != content_hash(task_body(todo))
 
 
 def test_a_tick_here_that_google_has_not_seen_is_left_for_the_push(factory: Factory) -> None:
     ticked_here = datetime(2026, 12, 1, 9, 0)
     todo_id = make_todo(factory, done_at=ticked_here)
-    make_link(factory, todo_id, "G1", done=False)
+    make_link(factory, todo_id, "G1", done=False, hash_=SYNCED)
 
     result = apply_google(factory, [task("G1", status="needsAction")], now=NOW)
 
     assert result.adopted == 0
     (todo,) = todos(factory)
     assert naive(todo.done_at) == ticked_here
-    assert links(factory)["G1"].google_done is False
+
+
+def test_a_task_google_has_not_changed_leaves_the_to_do_alone(factory: Factory) -> None:
+    todo_id = make_todo(factory, title="Lab, revised")
+    make_link(factory, todo_id, "G1", done=False, hash_=SYNCED)
+
+    result = apply_google(factory, [task("G1")], now=NOW)
+
+    assert result.adopted == 0
+    assert todos(factory)[0].title == "Lab, revised"
 
 
 def test_a_task_whose_link_names_a_deleted_to_do_is_not_made_again(factory: Factory) -> None:
@@ -197,19 +242,6 @@ def test_a_task_whose_link_names_a_deleted_to_do_is_not_made_again(factory: Fact
 
     assert result == PullResult(created=0, adopted=0, matched=0)
     assert todos(factory) == []
-
-
-def test_a_link_with_no_known_state_records_googles_and_adopts_nothing(
-    factory: Factory,
-) -> None:
-    todo_id = make_todo(factory)
-    make_link(factory, todo_id, "G1", done=None)
-
-    result = apply_google(factory, [task("G1", status="completed")], now=NOW)
-
-    assert result.adopted == 0
-    assert todos(factory)[0].done_at is None
-    assert links(factory)["G1"].google_done is True
 
 
 def test_an_unlinked_task_is_matched_to_an_unlinked_to_do_of_the_same_title_and_date(

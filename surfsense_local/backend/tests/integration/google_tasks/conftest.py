@@ -58,11 +58,13 @@ class FakeGoogle:
         self.tasks[list_id][task_id] = {"title": "", "status": "needsAction", **fields}
         return task_id
 
-    def set_status(self, task_id: str, status: str) -> None:
+    def set_status(self, task_id: str, status: str, updated: str | None = None) -> None:
         """A tick or an untick made in Google, as the phone makes one."""
         for in_list in self.tasks.values():
             if task_id in in_list:
                 in_list[task_id]["status"] = status
+                if updated:
+                    in_list[task_id]["updated"] = updated
                 if status == "completed":
                     in_list[task_id]["completed"] = "2026-12-02T08:15:00.000Z"
                 else:

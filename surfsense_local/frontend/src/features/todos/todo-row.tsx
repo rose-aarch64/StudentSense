@@ -7,6 +7,7 @@ import { intl } from "@/i18n/intl"
 import { cn } from "@/lib/utils"
 
 import type { Todo } from "./api"
+import { END_OF_DAY, timeOf } from "./due-fields"
 import { EditTodoDialog } from "./edit-todo-dialog"
 import { useChangeTodo, useDeleteTodo } from "./use-todos"
 
@@ -48,6 +49,11 @@ export function TodoRow({ todo }: { todo: Todo }) {
                 year: "numeric",
                 month: "short",
                 day: "numeric",
+                // The end of the day is the default, so it is left unsaid.
+                ...(timeOf(todo.due_at) !== END_OF_DAY && {
+                  hour: "numeric",
+                  minute: "2-digit",
+                }),
               })}
             </span>
           ) : null}

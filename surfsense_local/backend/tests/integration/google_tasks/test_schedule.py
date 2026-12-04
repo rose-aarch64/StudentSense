@@ -31,9 +31,9 @@ def set_auto_push(factory: Factory, on: bool) -> None:
         session.commit()
 
 
-def test_the_timer_is_first_after_a_minute_and_then_every_fifteen() -> None:
+def test_the_timer_is_first_after_a_minute_and_then_every_five() -> None:
     assert schedule.FIRST_AFTER == timedelta(minutes=1)
-    assert schedule.EVERY == timedelta(minutes=15)
+    assert schedule.EVERY == timedelta(minutes=5)
 
 
 async def test_a_pass_with_no_connection_returns_none(factory: Factory) -> None:
@@ -110,7 +110,7 @@ async def test_leaving_the_app_does_not_wait_on_the_next_pass(
 
     monkeypatch.setattr(schedule, "push_if_enabled", nothing)
 
-    async with pushing_periodically(factory):  # the real delays: a minute, fifteen
+    async with pushing_periodically(factory):  # the real delays: a minute, five
         stopping = time.monotonic()
 
     assert time.monotonic() - stopping < 2

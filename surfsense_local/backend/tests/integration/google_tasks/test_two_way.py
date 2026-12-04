@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 import pytest
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -88,22 +90,43 @@ def test_a_phone_untick_is_adopted(factory: Factory, google: FakeGoogle) -> None
 
 
 @signed_in_and_allowed
-def test_a_to_do_edited_here_while_ticked_on_the_phone_keeps_the_tick_and_the_edit(
+def test_an_edit_here_made_after_a_phone_tick_wins_and_unticks_google(
     factory: Factory, google: FakeGoogle
 ) -> None:
-    """Review focus 1: neither the tick nor the title edit is lost."""
     todo_id = add_todo(factory, "Lab")
     run(factory, google)
     task_id = links(factory)[todo_id].google_task_id
-    google.set_status(task_id, "completed")
-    change_todo(factory, todo_id, title="Lab, revised")
+    google.set_status(task_id, "completed", updated="2026-12-02T08:00:00.000Z")
+    change_todo(
+        factory, todo_id, title="Lab, revised", updated_at=datetime(2026, 12, 2, 9, 0, tzinfo=UTC)
+    )
 
     run(factory, google)
 
-    assert all_todos(factory)[0].done_at is not None
+    assert all_todos(factory)[0].done_at is None
     (list_id,) = google.tasks
     assert google.tasks[list_id][task_id]["title"] == "Lab, revised"
-    assert google.tasks[list_id][task_id]["status"] == "completed"
+    assert google.tasks[list_id][task_id]["status"] == "needsAction"
+
+
+@signed_in_and_allowed
+def test_a_phone_tick_made_after_an_edit_here_wins_and_replaces_the_edit(
+    factory: Factory, google: FakeGoogle
+) -> None:
+    todo_id = add_todo(factory, "Lab")
+    run(factory, google)
+    task_id = links(factory)[todo_id].google_task_id
+    change_todo(
+        factory, todo_id, title="Lab, revised", updated_at=datetime(2026, 12, 2, 8, 0, tzinfo=UTC)
+    )
+    google.set_status(task_id, "completed", updated="2026-12-02T09:00:00.000Z")
+
+    run(factory, google)
+
+    todo = all_todos(factory)[0]
+    assert (todo.title, todo.done_at is not None) == ("Lab", True)
+    (list_id,) = google.tasks
+    assert google.tasks[list_id][task_id]["title"] == "Lab"
 
 
 @signed_in_and_allowed

@@ -189,6 +189,61 @@ describe("to-do dialog", () => {
     expect([due.getFullYear(), due.getMonth() + 1, due.getDate()]).toEqual([
       2026, 12, 1,
     ])
+    expect([due.getHours(), due.getMinutes()]).toEqual([23, 59])
+  })
+
+  it("starts the due time at 11:59 PM and sends the time picked", async () => {
+    const fetches = stubTodos([])
+    const user = userEvent.setup()
+    renderDialog()
+
+    await user.type(await screen.findByPlaceholderText("Add a task"), "Quiz")
+    expect((screen.getByLabelText("Due time") as HTMLInputElement).value).toBe(
+      "23:59"
+    )
+    fireEvent.change(screen.getByLabelText("Due date"), {
+      target: { value: "2026-12-01" },
+    })
+    fireEvent.change(screen.getByLabelText("Due time"), {
+      target: { value: "09:30" },
+    })
+    await user.click(screen.getByRole("button", { name: "Add" }))
+
+    await screen.findByText("Quiz")
+    const due = new Date(sentBody(fetches, "POST").due_at)
+    expect([due.getDate(), due.getHours(), due.getMinutes()]).toEqual([1, 9, 30])
+  })
+
+  it("shows a due time that is not the 11:59 PM default, and only that", async () => {
+    stubTodos([
+      task({ id: 1, title: "Lab", due_at: new Date(2026, 11, 1, 14, 0).toISOString() }),
+      task({ id: 2, title: "Essay", due_at: new Date(2026, 11, 2, 23, 59).toISOString() }),
+    ])
+    renderDialog()
+
+    await screen.findByText("Lab")
+
+    expect(screen.getAllByText(/2:00\s?PM/)).toHaveLength(1)
+    expect(screen.queryByText(/11:59\s?PM/)).toBeNull()
+  })
+
+  it("edits a task's due time and leaves it alone when untouched", async () => {
+    const fetches = stubTodos([
+      task({ id: 1, title: "Lab", due_at: new Date(2026, 11, 1, 14, 0).toISOString() }),
+    ])
+    const user = userEvent.setup()
+    renderDialog()
+
+    await user.click(await screen.findByRole("button", { name: "Edit Lab" }))
+    // The add form sits behind the edit dialog, so the dialog's box is the last.
+    const time = screen.getAllByLabelText("Due time").at(-1) as HTMLInputElement
+    expect(time.value).toBe("14:00")
+    fireEvent.change(time, { target: { value: "08:15" } })
+    await user.click(screen.getByRole("button", { name: "Save" }))
+
+    await waitFor(() => expect(sentBody(fetches, "PATCH")).toBeTruthy())
+    const due = new Date(sentBody(fetches, "PATCH").due_at)
+    expect([due.getDate(), due.getHours(), due.getMinutes()]).toEqual([1, 8, 15])
   })
 })
 

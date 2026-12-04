@@ -1,5 +1,5 @@
 """Pushes the to-do list to Google Tasks a minute after the API starts, then every
-fifteen minutes, for as long as the API runs and the user has the push on."""
+five minutes, for as long as the API runs and the user has the push on."""
 
 import asyncio
 import logging
@@ -16,7 +16,7 @@ from modules.google_tasks.push import PushResult, push_tasks
 # Long enough for the app to finish starting before it reaches out.
 FIRST_AFTER = timedelta(minutes=1)
 # Whatever the outcome: a failed pass waits for the next one, never retried at once.
-EVERY = timedelta(minutes=15)
+EVERY = timedelta(minutes=5)
 # How long stopping waits for a pass under way before cancelling it.
 STOP_WITHIN = timedelta(seconds=2)
 

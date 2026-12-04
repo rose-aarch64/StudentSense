@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { intl } from "@/i18n/intl"
 
+import { DueFields, END_OF_DAY, dueAt } from "./due-fields"
 import { NO_FIELDS, TodoFields, type TodoFieldValues } from "./todo-fields"
 import { useAddTodo } from "./use-todos"
 
@@ -11,6 +12,7 @@ import { useAddTodo } from "./use-todos"
 export function AddTodoForm() {
   const [title, setTitle] = useState("")
   const [day, setDay] = useState("")
+  const [time, setTime] = useState(END_OF_DAY)
   const [fields, setFields] = useState<TodoFieldValues>(NO_FIELDS)
   const add = useAddTodo()
   const blank = title.trim() === ""
@@ -21,8 +23,7 @@ export function AddTodoForm() {
     add.mutate(
       {
         title: title.trim(),
-        // A day has no time: it is due by the end of it, on the user's clock.
-        ...(day && { due_at: new Date(`${day}T23:59:00`).toISOString() }),
+        ...(day && { due_at: dueAt(day, time) ?? undefined }),
         // Left out when blank or default, so the server's defaults apply.
         ...(fields.subject.trim() && { subject: fields.subject.trim() }),
         ...(fields.priority !== "medium" && { priority: fields.priority }),
@@ -34,6 +35,7 @@ export function AddTodoForm() {
         onSuccess: () => {
           setTitle("")
           setDay("")
+          setTime(END_OF_DAY)
           setFields(NO_FIELDS)
         },
       }
@@ -55,16 +57,7 @@ export function AddTodoForm() {
           defaultMessage: "New task",
         })}
       />
-      <Input
-        type="date"
-        className="w-40 shrink-0"
-        value={day}
-        onChange={(event) => setDay(event.target.value)}
-        aria-label={intl.formatMessage({
-          id: "todos_add_due_aria",
-          defaultMessage: "Due date",
-        })}
-      />
+      <DueFields day={day} time={time} onDay={setDay} onTime={setTime} />
       <Button type="submit" disabled={blank || add.isPending}>
         {intl.formatMessage({
           id: "todos_add_button",

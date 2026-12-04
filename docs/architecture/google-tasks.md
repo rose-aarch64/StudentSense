@@ -1,6 +1,6 @@
 # Google Tasks
 
-SurfSense copies the to-do list into a Google Tasks list named `SurfSense`, so the Tasks widget on an Android phone can show it, and takes back what the user adds or ticks there. The user signs in with their own Google OAuth client, and a background pass, on a timer or on request, reads the list and then copies every changed task. Only new tasks and done state come back. Settings › Google Tasks is the screen, and the routes are `/google-tasks`.
+SurfSense copies the to-do list into a Google Tasks list named `SurfSense`, so the Tasks widget on an Android phone can show it, and takes back what the user adds or edits there. The user signs in with their own Google OAuth client, and a background pass, on a timer or on request, reads the list and then copies every changed task. A task changed on both sides keeps the later edit. Settings › Google Tasks is the screen, and the routes are `/google-tasks`.
 
 **Code:** [`surfsense_local/backend/modules/google_tasks/`](../../surfsense_local/backend/modules/google_tasks/), [`alembic/versions/0044_google_tasks.py`](../../surfsense_local/backend/alembic/versions/0044_google_tasks.py), [`surfsense_local/frontend/src/features/google-tasks/`](../../surfsense_local/frontend/src/features/google-tasks/)
 **Decisions:** [ADR 0096](../adr/0096-to-dos-reach-the-phone-through-a-one-way-push-to-google-tasks.md), [ADR 0097](../adr/0097-ticks-and-new-tasks-come-back-from-google-tasks.md)
@@ -55,14 +55,14 @@ A failure records one of `google_token_unreadable`, `google_token_refused` (a re
 ([`pull.py`](../../surfsense_local/backend/modules/google_tasks/pull.py)) `apply_google(factory, tasks)` decides everything in one transaction, from the rows as they are then, so a change made in SurfSense while Google was being read counts as a change made here. A Google task is linked if any link row names it, even one whose to-do is gone: the push deletes that task, and reading must not make it a to-do again. Three steps, in order:
 
 1. **Match.** Each unlinked Google task is paired with an unlinked to-do of the same title and the same due date, one to one, lowest to-do id first. This is what stops disconnecting and connecting again from making every to-do twice. The link's hash is that of Google's body, so a difference between the two sides is settled by the push.
-2. **Done state.** `G` is Google's done state, `L` is `google_done` (what Google last showed) and `D` is the to-do's. `G == L` means Google did not change. Otherwise `D == L` means this side did not change either, so the tick or untick is adopted: `done_at` is Google's `completed` time (or now) or cleared, and the link keeps the hash of Google's body, so an edit made here before the tick arrived still pushes. If `D` already equals `G` the two agree and only the link is updated. A link with no known `L` records Google's state and adopts nothing. Because done is yes or no, a clash cannot arise: a to-do ticked here and not in Google is simply left for the push.
+2. **Follow Google.** A task whose body hashes differently from its link changed in Google. If the to-do's body still hashes as the link does, only Google changed, and its title, date, notes and done state are adopted. If the to-do changed too, the later edit wins whole: Google's `updated` against the to-do's `updated_at`, a tie going to the to-do. A Google win copies every mapped field onto the to-do ([`adopt_google`](../../surfsense_local/backend/modules/google_tasks/mapping.py)): the date keeps its time of day when the day is the same, the notes lose the subject and priority lines the push added, and `done_at` is Google's `completed` time (or now) or cleared. A to-do win leaves the to-do alone. Either way the link keeps the hash of Google's body, so a to-do that won still differs from the link and the push sends it.
 3. **Create.** Each Google task still unlinked becomes a to-do and a link, unless its title is blank. The to-do has `source` manual, no workspace or subject, medium priority, a title cut to 500 characters, the notes as its description cut to 5000, and a due time of 11:59 PM in the board's zone on the task's date, so the date maps back to the same day ([`mapping.py`](../../surfsense_local/backend/modules/google_tasks/mapping.py)). A subtask arrives as an ordinary to-do.
 
-Nothing else a Google task holds comes back: a title, date or notes edit to a task that has a to-do is ignored.
+The two clocks are Google's and this machine's, so a machine clock that is off by minutes can hand a close call to the wrong side.
 
 ## The timer
 
-([`schedule.py`](../../surfsense_local/backend/modules/google_tasks/schedule.py)) A pass runs one minute after the API starts, then every fifteen minutes, while the API runs and the connection is signed in with `auto_push` on. It is its own entry in the lifespan beside the Canvas refresh, not a licence loop. The timer never asks about a host: a host not allowed records `egress_disabled`.
+([`schedule.py`](../../surfsense_local/backend/modules/google_tasks/schedule.py)) A pass runs one minute after the API starts, then every five minutes, while the API runs and the connection is signed in with `auto_push` on. It is its own entry in the lifespan beside the Canvas refresh, not a licence loop. The timer never asks about a host: a host not allowed records `egress_disabled`.
 
 ## Routes
 
@@ -82,12 +82,13 @@ Nothing else a Google task holds comes back: a title, date or notes edit to a ta
 
 ## Known gaps
 
-- Only done state and new tasks come back. A title, date or notes edit, or a deletion, made in Google is not read back, and a task the user deletes in Google comes back only when its to-do changes here.
+- A deletion made in Google is not read back, and a task the user deletes in Google comes back only when its to-do changes here.
+- A task is judged whole, not field by field: a phone tick that is later than a title edit made here replaces that edit.
+- Notes edited above the subject and priority lines land whole in the description, and settle after one more push.
 - A task made in Google has no workspace, subject or priority, and a subtask arrives flat. A task with a blank title waits for one.
 - Google keeps no time of day, so a due time of 11:59 PM becomes the date, and a task made in Google gets 11:59 PM.
 - Connecting again matches the tasks already in the list to the to-dos by title and due date, and only by those. Two to-dos with the same title and date can pair the wrong way round, which does no harm. A to-do deleted while disconnected comes back from Google, and one whose title or date was edited while disconnected ends up on both sides. A list the user made by hand and named `SurfSense` has its tasks imported as to-dos.
-- A tick made in Google in the seconds between the read and the push can be overwritten, when that to-do also has an edit waiting to push, since the push sends the whole body.
-- A title edited in Google normally survives until the to-do changes here, but one that arrives together with a tick is pushed back at once.
+- A change made in Google in the seconds between the read and the push can be overwritten, when that to-do also has an edit waiting to push, since the push sends the whole body.
 - A phone untick of a Canvas to-do can be re-ticked by the next Canvas sync ([Canvas](canvas.md)).
 - Not verified against live Google: that a task made or ticked in the phone's Tasks app comes back with the fields above, and that `showHidden` returns a ticked one. The reference says so.
 - In Docker, the sign-in finishes only in a browser on the host (`localhost` or `127.0.0.1`), since Google accepts a loopback address and no LAN name for a Desktop client. A paste-back, as ChatGPT has, is not built.

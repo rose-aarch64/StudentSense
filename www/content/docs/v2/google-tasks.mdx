@@ -5,7 +5,7 @@ description: See your to-do list in the Tasks widget on your Android phone
 
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 
-SurfSense can copy your [to-do list](/docs/v2/workspaces) into Google Tasks, so the Tasks widget on your Android phone's home screen shows it. Two things come back: a task you add in Google Tasks becomes a to-do here, and a task you tick or untick there is marked done or not done here. An edit to a task's title, date or notes in Google Tasks does not come back.
+SurfSense can copy your [to-do list](/docs/v2/workspaces) into Google Tasks, so the Tasks widget on your Android phone's home screen shows it. What you do in Google Tasks comes back: a task you add becomes a to-do here, and a new title, date, notes or tick on a task is copied onto its to-do. If you change the same task on both sides, the later change wins.
 
 It needs a Google account and a free OAuth client from your own Google Cloud project. SurfSense has no client of its own, so you share nothing with anyone else.
 
@@ -21,7 +21,7 @@ Google keeps only the date of a due time. A task due at 11:59 PM shows on that d
 - **A tick or untick** marks the to-do done or not done. If you also changed that to-do in SurfSense, your change in SurfSense is kept.
 - **A task you delete in Google Tasks** does not delete the to-do.
 
-Changes come back on the next copy, which runs every 15 minutes, or when you select **Sync now**.
+Changes come back on the next copy, which runs every 5 minutes, or when you select **Sync now**.
 
 ## Set it up
 
@@ -55,7 +55,7 @@ On your phone, add the Tasks widget to the home screen and pick the list SurfSen
 
 ## Keeping it current
 
-**Keep Google Tasks up to date** turns on when you sign in. It copies your list every 15 minutes while SurfSense is running. Select **Sync now** to copy right away. The panel shows when the last copy worked, or why it did not.
+**Keep Google Tasks up to date** turns on when you sign in. It copies your list every 5 minutes while SurfSense is running. Select **Sync now** to copy right away. The panel shows when the last copy worked, or why it did not.
 
 ## Disconnecting
 

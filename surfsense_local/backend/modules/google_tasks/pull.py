@@ -5,10 +5,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from modules.google_tasks.mapping import (
-    completed_at,
+    adopt_google,
     content_hash,
     due_date,
     google_body,
+    google_updated,
     task_body,
     todo_fields,
 )
@@ -31,8 +32,8 @@ def apply_google(
     """Bring the to-do list in line with what Google's list now holds.
 
     All of it is decided in one transaction, from the rows as they are then, so
-    a change made here while Google was being read is a change made here. Only
-    done state and new tasks come back; nothing else a task holds does.
+    a change made here while Google was being read is a change made here. For a
+    task changed on both sides, the later edit wins.
     """
     now = now or datetime.now(UTC)
     with factory() as session:
@@ -40,7 +41,7 @@ def apply_google(
         # Google task, and reading must not make it a to-do again.
         links = {link.google_task_id: link for link in session.scalars(select(GoogleTaskLink))}
         matched = _match(session, tasks, links)
-        adopted = _follow_done_state(session, tasks, links, now)
+        adopted = _follow_google(session, tasks, links, now)
         created = _create(session, tasks, links, now)
         session.commit()
     return PullResult(created=created, adopted=adopted, matched=matched)
@@ -82,39 +83,33 @@ def _match(
     return matched
 
 
-def _follow_done_state(
+def _follow_google(
     session: Session,
     tasks: list[dict],
     links: dict[str, GoogleTaskLink],
     now: datetime,
 ) -> int:
-    """Adopt a tick or an untick made in Google, unless this side already differs.
+    """Adopt what changed in Google, unless this side changed later.
 
-    `G` is Google's done state, `L` what Google last showed, `D` this to-do's. A
-    difference from `L` means Google changed. Then `D` either still matches `L`,
-    so Google's change is adopted, or already matches `G`, so the two agree.
+    A task differs from the link's hash when Google changed it. If the to-do still
+    matches that hash, Google's edit is adopted. If the to-do changed too, the
+    later edit wins whole: Google's `updated` against the to-do's `updated_at`,
+    a tie going to this side. The link then keeps the hash of Google's body, so a
+    to-do that won still pushes.
     """
     adopted = 0
     for task in tasks:
         link = links.get(task["id"])
-        if link is None:
-            continue
-        todo = session.get(Todo, link.todo_id)
-        if todo is None:
-            continue
+        todo = session.get(Todo, link.todo_id) if link else None
         body = google_body(task)
-        google_done = body["status"] == "completed"
-        if link.google_done is None:
-            # No known state to compare with, so adopt nothing; the push settles it.
-            link.google_done = google_done
+        if todo is None or content_hash(body) == link.content_hash:
             continue
-        if google_done == link.google_done:
-            continue
-        if (todo.done_at is not None) == link.google_done:
-            # Google's body, not this to-do's, so an edit made here still pushes.
-            todo.done_at = completed_at(task, now) if google_done else None
+        changed_here = content_hash(task_body(todo)) != link.content_hash
+        stamp = google_updated(task)
+        if not changed_here or stamp is None or stamp > todo.updated_at:
+            adopt_google(todo, task, now)
             adopted += 1
-        link.google_done = google_done
+        link.google_done = body["status"] == "completed"
         link.content_hash = content_hash(body)
     return adopted
 

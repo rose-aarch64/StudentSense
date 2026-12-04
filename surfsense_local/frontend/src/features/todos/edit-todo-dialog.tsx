@@ -12,19 +12,11 @@ import { Input } from "@/components/ui/input"
 import { intl } from "@/i18n/intl"
 
 import type { Todo } from "./api"
+import { DueFields, dayOf, dueAt, timeOf } from "./due-fields"
 import { TodoFields, type TodoFieldValues } from "./todo-fields"
 import { useChangeTodo } from "./use-todos"
 
-/** The day a due time falls on, on the user's clock, as a date box reads it. */
-function dayOf(dueAt: string | null): string {
-  if (!dueAt) return ""
-  const due = new Date(dueAt)
-  const month = String(due.getMonth() + 1).padStart(2, "0")
-  const date = String(due.getDate()).padStart(2, "0")
-  return `${due.getFullYear()}-${month}-${date}`
-}
-
-/** Change a task's title, due day, subject, priority and description. */
+/** Change a task's title, due day and time, subject, priority and description. */
 export function EditTodoDialog({
   todo,
   onOpenChange,
@@ -36,6 +28,8 @@ export function EditTodoDialog({
   const [title, setTitle] = useState(todo.title)
   const startDay = dayOf(todo.due_at)
   const [day, setDay] = useState(startDay)
+  const startTime = timeOf(todo.due_at)
+  const [time, setTime] = useState(startTime)
   const [fields, setFields] = useState<TodoFieldValues>({
     subject: todo.subject ?? "",
     priority: todo.priority,
@@ -51,13 +45,11 @@ export function EditTodoDialog({
         id: todo.id,
         change: {
           title: title.trim(),
-          // An untouched day keeps its exact time; a new one is due by its end.
+          // An untouched day and time keep the exact moment, seconds included.
           due_at:
-            day === startDay
+            day === startDay && time === startTime
               ? todo.due_at
-              : day
-                ? new Date(`${day}T23:59:00`).toISOString()
-                : null,
+              : dueAt(day, time),
           subject: fields.subject.trim() || null,
           priority: fields.priority,
           description: fields.description.trim() || null,
@@ -88,16 +80,7 @@ export function EditTodoDialog({
                 defaultMessage: "Title",
               })}
             />
-            <Input
-              type="date"
-              className="w-40 shrink-0"
-              value={day}
-              onChange={(event) => setDay(event.target.value)}
-              aria-label={intl.formatMessage({
-                id: "todos_add_due_aria",
-                defaultMessage: "Due date",
-              })}
-            />
+            <DueFields day={day} time={time} onDay={setDay} onTime={setTime} />
           </div>
           <TodoFields values={fields} onChange={setFields} multiline />
           <DialogFooter>

@@ -95,20 +95,18 @@ describe("Google Tasks settings", () => {
     expect(screen.queryByRole("button", { name: "Sync now" })).toBeNull()
   })
 
-  it("says what comes back from Google and what does not", async () => {
+  it("says what comes back from Google and which side wins", async () => {
     stubGoogleTasks(world())
 
     render(<GoogleTasksSettings />)
 
     expect(
       await screen.findByText(
-        /Tasks you add or tick off in Google Tasks come back here too/
+        /Changes you make in Google Tasks come back here too/
       )
     ).toBeTruthy()
     expect(
-      screen.getByText(
-        /Other changes you make in Google Tasks are not copied back/
-      )
+      screen.getByText(/the later change wins/)
     ).toBeTruthy()
   })
 
