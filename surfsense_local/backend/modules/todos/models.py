@@ -42,6 +42,8 @@ class Todo(Base):
     )
     description: Mapped[str | None]
     due_at: Mapped[datetime | None]
+    # Set once the user changes the due date; a sync then leaves the date alone.
+    due_edited: Mapped[bool] = mapped_column(server_default="0")
     done_at: Mapped[datetime | None]
     source: Mapped[TodoSource] = mapped_column(
         text_enum(TodoSource), server_default=TodoSource.MANUAL.value

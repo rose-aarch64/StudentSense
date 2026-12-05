@@ -95,6 +95,18 @@ def update_todo(todo: TodoDep, payload: TodoUpdate, session: SessionDep) -> Todo
     if "description" in changed:
         todo.description = payload.description
     if "due_at" in changed:
+        # The edit form sends the date back on every save, so only a different
+        # date counts as the user's change.
+        # A date with no zone is UTC, as the column reads it back.
+        new_due = payload.due_at
+        if new_due is not None:
+            new_due = (
+                new_due.replace(tzinfo=UTC)
+                if new_due.tzinfo is None
+                else new_due.astimezone(UTC)
+            )
+        if new_due != todo.due_at:
+            todo.due_edited = True
         todo.due_at = payload.due_at
     if "done" in changed:
         if not payload.done:

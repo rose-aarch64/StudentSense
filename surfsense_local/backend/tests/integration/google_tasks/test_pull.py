@@ -164,6 +164,7 @@ def test_a_phone_edit_of_title_date_and_notes_comes_back(factory: Factory) -> No
     assert (todo.title, todo.description) == ("Lab 2", "Bring goggles and gloves")
     assert (todo.subject, todo.priority) == ("Chem", TodoPriority.HIGH)
     assert naive(todo.due_at) == datetime(2026, 12, 6, 4, 59)
+    assert todo.due_edited is True
     assert links(factory)["G1"].content_hash == content_hash(task_body(todo))
 
 

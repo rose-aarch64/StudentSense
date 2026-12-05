@@ -38,7 +38,7 @@ Same-day tasks keep the order they were added in. Older tasks are set aside, nev
 
 ## Who owns what
 
-A person's tasks are theirs alone. A task [Canvas](canvas.md#tasks) made has its title and due date overwritten by each sync, and keeps the subject, priority and description the user gave it. The sync gives a task a subject, `Course/Group`, only while it has none ([Canvas](canvas.md#tasks)). It may be marked done when the assignment is handed in, and never has a check taken away. A task the user deletes stays deleted.
+A person's tasks are theirs alone. A task [Canvas](canvas.md#tasks) made has its title overwritten by each sync, and its due date too until the user changes it. It keeps the subject, priority and description the user gave it. A due date counts as changed when a `PATCH` sends a different `due_at`, or when [Google Tasks](google-tasks.md) brings a different date back; the task's `due_edited` flag is then set and never cleared, so Canvas moving the deadline later no longer reaches that task. A `PATCH` that sends the same date back, as the edit form does on every save, sets nothing. The sync gives a task a subject, `Course/Group`, only while it has none ([Canvas](canvas.md#tasks)). It may be marked done when the assignment is handed in, and never has a check taken away. A task the user deletes stays deleted.
 
 ## The screen
 

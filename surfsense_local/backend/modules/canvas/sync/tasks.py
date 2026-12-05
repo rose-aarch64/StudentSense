@@ -22,8 +22,8 @@ def sync_tasks(
 ) -> None:
     """One task per assignment, found again by the assignment's id.
 
-    The sync owns a task's title and due date, and may mark it done when the
-    work is handed in; it never clears a check. It tags a task only while the
+    The sync owns a task's title and, until the user changes it, its due date.
+    It may mark a task done when the work is handed in; it never clears a check. It tags a task only while the
     task has no subject, so a subject the user set or changed stays. A task the user deleted stays
     deleted, unless the whole workspace was made fresh (`revive`), whose tasks
     went with it. Nothing is deleted for Canvas having dropped an assignment.
@@ -34,7 +34,8 @@ def sync_tasks(
             continue
         todo.workspace_id = workspace_id
         todo.title = assignment.get("name") or f"Assignment {assignment['id']}"
-        todo.due_at = _parse(assignment.get("due_at"))
+        if not todo.due_edited:
+            todo.due_at = _parse(assignment.get("due_at"))
         if not todo.subject and assignment["id"] in subjects:
             todo.subject = subjects[assignment["id"]]
         state = (assignment.get("submission") or {}).get("workflow_state")

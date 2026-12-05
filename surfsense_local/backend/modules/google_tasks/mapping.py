@@ -97,6 +97,7 @@ def adopt_google(todo: Todo, task: dict, now: datetime) -> None:
         todo.title = body["title"].strip()[:TITLE_MAX]
     if body["due"] != due_date(todo.due_at):
         todo.due_at = due_at_from(body["due"])
+        todo.due_edited = True
     if body["notes"] != notes(todo.subject, todo.priority, todo.description):
         header = notes(todo.subject, todo.priority, None) or ""
         text = (body["notes"] or "").removeprefix(header).lstrip("\n")

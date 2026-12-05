@@ -90,6 +90,42 @@ async def test_a_second_sync_updates_the_task_it_made_and_adds_none(
     assert after["Lab 1 (revised)"]["due_at"].startswith("2026-12-08")
 
 
+async def test_a_due_date_the_user_changed_is_not_taken_back(
+    client: AsyncClient, canvas_site: CanvasSite
+) -> None:
+    """A student who moves a deadline keeps it, even after Canvas moves it again."""
+    course = await start(client, canvas_site)
+    data = canvas_site.course(course)
+    data.assignments = [assignment(31, "Lab 1", due="2026-12-03T05:00:00Z")]
+    ws = await sync(client)
+    task = (await tasks(client, ws))["Lab 1"]
+    await client.patch(f"/todos/{task['id']}", json={"due_at": "2026-12-07T05:00:00Z"})
+
+    data.assignments = [assignment(31, "Lab 1", due="2026-12-04T05:00:00Z")]
+    await sync(client)
+
+    assert (await tasks(client, ws))["Lab 1"]["due_at"].startswith("2026-12-07")
+
+
+async def test_saving_a_task_without_changing_its_due_date_keeps_it_following_canvas(
+    client: AsyncClient, canvas_site: CanvasSite
+) -> None:
+    """The edit form sends the due date back on every save, changed or not."""
+    course = await start(client, canvas_site)
+    data = canvas_site.course(course)
+    data.assignments = [assignment(31, "Lab 1", due="2026-12-03T05:00:00Z")]
+    ws = await sync(client)
+    task = (await tasks(client, ws))["Lab 1"]
+    await client.patch(
+        f"/todos/{task['id']}", json={"priority": "high", "due_at": task["due_at"]}
+    )
+
+    data.assignments = [assignment(31, "Lab 1", due="2026-12-08T05:00:00Z")]
+    await sync(client)
+
+    assert (await tasks(client, ws))["Lab 1"]["due_at"].startswith("2026-12-08")
+
+
 async def test_a_submitted_assignment_is_marked_done(
     client: AsyncClient, canvas_site: CanvasSite
 ) -> None:
