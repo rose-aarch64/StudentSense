@@ -218,4 +218,12 @@ class TasksClient:
             raise GoogleNotFoundError
 
     def delete(self, list_id: str, task_id: str) -> None:
-        _send(self._http, "DELETE", f"/lists/{list_id}/tasks/{task_id}")
+        """Google's answer for a task it already dropped is undocumented, so 400
+        and 410, like 404, mean it is gone."""
+        try:
+            response = self._http.delete(f"/lists/{list_id}/tasks/{task_id}")
+        except httpx.HTTPError as error:
+            raise GoogleUnreachableError(type(error).__name__) from error
+        if response.status_code in (400, 410):
+            raise GoogleNotFoundError
+        _check(response)

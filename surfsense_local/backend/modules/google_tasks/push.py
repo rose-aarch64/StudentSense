@@ -1,3 +1,4 @@
+import logging
 import threading
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -22,6 +23,8 @@ from modules.google_tasks.models import GoogleTaskLink, GoogleTasksConnection
 from modules.google_tasks.pull import apply_google
 from modules.todos.models import Todo
 from shared.secrets import UnreadableSecretError, decrypt
+
+logger = logging.getLogger(__name__)
 
 LIST_TITLE = "SurfSense"
 NOT_CONNECTED = "google_not_connected"
@@ -96,6 +99,8 @@ def _locked(
         return PushResult(0, 0, NOT_CONNECTED)
     except tuple(kind for kind, _ in _FAILURES) as failure:
         code = next(code for kind, code in _FAILURES if isinstance(failure, kind))
+        # The code is all Settings keeps; the log keeps what Google answered.
+        logger.warning("google tasks pass failed: %s: %r", code, failure)
         _record(factory, pushed_at=None, error=code)
         return PushResult(tally.pushed, tally.deleted, code)
     _record(factory, pushed_at=datetime.now(UTC), error=None)

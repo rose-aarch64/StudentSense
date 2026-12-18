@@ -13,7 +13,7 @@ A list of tasks with a due date and a checkbox, across every workspace. The user
 | Route | Does |
 |---|---|
 | `GET /todos` | every task, or those of `workspace_id`, or only open (`done=false`) or done ones. Open tasks come first, soonest due first, then undated ones, then done ones |
-| `POST /todos` | adds a task: `title` (1 to 500 characters after trimming), optional `due_at`, optional `workspace_id`, optional `subject` (1 to 200 characters after trimming), `priority` and optional `description` (1 to 5000). A blank subject or description is `422`, so clients send none. A workspace that does not exist is `404` |
+| `POST /todos` | adds a task: `title` (1 to 500 characters after trimming), optional `due_at` (a year from 1970 to 2100, else `422`: a half-typed date box gives year 1, which Google Tasks refuses and which stopped every sync), optional `workspace_id`, optional `subject` (1 to 200 characters after trimming), `priority` and optional `description` (1 to 5000). A blank subject or description is `422`, so clients send none. A workspace that does not exist is `404` |
 | `PATCH /todos/{id}` | changes only the fields named: `title`, `due_at`, `subject` and `description` (null clears each), `priority` (never null) and `done`. Checking stamps `done_at`; unchecking clears it |
 | `DELETE /todos/{id}` | deletes it; a second delete is `404` |
 | `GET /todos/board` | every task in its section ([the board](#the-board)) |

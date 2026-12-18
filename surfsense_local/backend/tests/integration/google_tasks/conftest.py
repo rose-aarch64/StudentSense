@@ -39,6 +39,8 @@ class FakeGoogle:
     soft_deleted: set[str] = field(default_factory=set)
     # The Tasks API is not turned on for the user's project: every request is a 403.
     api_disabled: bool = False
+    # What a delete of a task answers instead of 204, when set.
+    delete_answers: int | None = None
     _count: int = 0
     _ids: int = 0
 
@@ -135,6 +137,8 @@ class FakeGoogle:
             task_id = self._next_id("T")
             in_list[task_id] = json.loads(request.content)
             return httpx.Response(200, json={"id": task_id})
+        if request.method == "DELETE" and self.delete_answers:
+            return httpx.Response(self.delete_answers, json={})
         if match["task"] not in in_list:
             return httpx.Response(404, json={})
         if request.method == "PATCH":

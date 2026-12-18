@@ -133,6 +133,24 @@ def test_a_404_on_that_delete_still_drops_the_link(
 
 
 @signed_in_and_allowed
+@pytest.mark.parametrize("answer", [400, 410])
+def test_a_400_or_410_on_that_delete_still_drops_the_link(
+    factory: Factory, google: FakeGoogle, answer: int
+) -> None:
+    """Google's answer for a task it already dropped is not documented; any of
+    these means it is gone, and a pass must not stop on it every time."""
+    todo_id = add_todo(factory)
+    run(factory, google)
+    delete_todo(factory, todo_id)
+    google.delete_answers = answer
+
+    result = run(factory, google)
+
+    assert result.error is None
+    assert links(factory) == {}
+
+
+@signed_in_and_allowed
 def test_the_list_is_created_once_and_its_id_stored(
     factory: Factory, google: FakeGoogle
 ) -> None:
@@ -250,6 +268,20 @@ def test_a_refused_token_records_google_token_refused_and_writes_no_link(
     assert connection(factory).pushed_at is None
     assert links(factory) == {}
     assert google.tasks == {}
+
+
+@signed_in_and_allowed
+def test_a_failed_pass_logs_the_code_and_what_google_answered(
+    factory: Factory, google: FakeGoogle, caplog: pytest.LogCaptureFixture
+) -> None:
+    add_todo(factory)
+    google.rate_limit_from = 1
+
+    with caplog.at_level("WARNING", logger="modules.google_tasks.push"):
+        run(factory, google)
+
+    assert "google_rate_limited" in caplog.text
+    assert "GoogleRateLimitedError" in caplog.text
 
 
 @signed_in_and_allowed

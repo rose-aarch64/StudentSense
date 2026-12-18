@@ -45,7 +45,7 @@ In Docker, Caddy routes `/google-tasks/callback` to the API ([`routes.caddy`](..
 3. Check the saved list still exists with one request, which counts a `404` or a `400` as gone (Google answers a list id from another account either way, and documents neither). If it is gone, find a list named `SurfSense` or make one, and drop every link, since they pointed into the old list.
 4. Read the whole list (`TasksClient.list_tasks`: `showCompleted` and `showHidden` both true, since a task ticked in Google's own apps is returned only with `showHidden`, 100 to a page), with no session open, and decide what comes back ([below](#what-comes-back)). Reading comes before pushing, so a change made in Google is adopted first and a push cannot undo it.
 5. For each to-do: no link means insert; a different hash means patch, and a `404` there, or a `200` with `deleted` set, means the user deleted just that task, so insert it again. Google keeps a deleted task and says so in the answer, which is why both count. Each link is written only after its request succeeded, with `google_done` set to the status it sent.
-6. For each link whose to-do is gone, delete the Google task (a `404` counts as done) and drop the link.
+6. For each link whose to-do is gone, delete the Google task (a `404`, `400` or `410` counts as done) and drop the link. A pass that fails logs its code and Google's answer as a warning from `push.py`.
 7. Record `pushed_at` and clear `push_error`, or record the failure code.
 
 A failure records one of `google_token_unreadable`, `google_token_refused` (a refused refresh token, including the 7-day expiry of an app left in Testing), `google_rate_limited` (a `429`, or a `403` with a quota reason), `google_api_disabled` (a `403` saying the Tasks API was never turned on for the project, the likeliest setup mistake, so it does not read as a refused sign-in), `google_unreachable` and `egress_disabled`, and a failed pass is never retried at once. Google's Tasks reference documents neither that a patch with `null` clears a field nor that a reopened task needs `completed` cleared; the client sends both, as the API is known to take them.
@@ -82,6 +82,7 @@ The two clocks are Google's and this machine's, so a machine clock that is off b
 
 ## Known gaps
 
+- One to-do Google refuses (a `400` on its insert or patch) ends the pass for every later to-do, and Settings shows only `google_unreachable`. The log line names the status but not the request.
 - A deletion made in Google is not read back, and a task the user deletes in Google comes back only when its to-do changes here.
 - A task is judged whole, not field by field: a phone tick that is later than a title edit made here replaces that edit.
 - Notes edited above the subject and priority lines land whole in the description, and settle after one more push.

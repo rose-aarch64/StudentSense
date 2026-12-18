@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Annotated, Self
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     ConfigDict,
     PositiveInt,
@@ -27,6 +28,17 @@ TodoDescription = Annotated[
 ]
 
 
+def _in_use(due: datetime) -> datetime:
+    if not FIRST_YEAR <= due.year <= LAST_YEAR:
+        raise ValueError(f"due date must fall in {FIRST_YEAR} to {LAST_YEAR}")
+    return due
+
+
+# A half-typed date box gives year 1, and Google Tasks refuses such a date.
+FIRST_YEAR, LAST_YEAR = 1970, 2100
+TodoDue = Annotated[datetime, AfterValidator(_in_use)]
+
+
 class TodoCreate(BaseModel):
     """A task the user writes. A source's tasks are made by its sync, not here."""
 
@@ -36,7 +48,7 @@ class TodoCreate(BaseModel):
     subject: TodoSubject | None = None
     priority: TodoPriority = TodoPriority.MEDIUM
     description: TodoDescription | None = None
-    due_at: datetime | None = None
+    due_at: TodoDue | None = None
     workspace_id: PositiveInt | None = None
 
 
@@ -50,7 +62,7 @@ class TodoUpdate(BaseModel):
     subject: TodoSubject | None = None
     priority: TodoPriority | None = None
     description: TodoDescription | None = None
-    due_at: datetime | None = None
+    due_at: TodoDue | None = None
     done: bool | None = None
 
     @model_validator(mode="after")

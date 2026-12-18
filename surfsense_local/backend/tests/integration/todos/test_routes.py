@@ -118,6 +118,20 @@ async def test_a_blank_title_is_rejected(client: AsyncClient) -> None:
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize("due", ["0001-01-02T04:55:02Z", "9999-12-31T00:00:00Z"])
+async def test_a_due_date_outside_the_calendar_in_use_is_rejected(
+    client: AsyncClient, due: str
+) -> None:
+    """A date box half typed gives year 1, and Google refuses such a date, which
+    stopped every sync."""
+    created = await client.post("/todos", json={"title": "Lab", "due_at": due})
+    assert created.status_code == 422
+
+    task = (await client.post("/todos", json={"title": "Lab"})).json()
+    edited = await client.patch(f"/todos/{task['id']}", json={"due_at": due})
+    assert edited.status_code == 422
+
+
 async def test_a_deleted_task_is_gone(client: AsyncClient) -> None:
     """Delete is final, and a second delete says so."""
     task = (await client.post("/todos", json={"title": "x"})).json()
