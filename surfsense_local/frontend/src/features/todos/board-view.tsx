@@ -2,6 +2,7 @@ import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { intl } from "@/i18n/intl"
+import { cn } from "@/lib/utils"
 
 import type { Board } from "./api"
 import { BoardSection } from "./board-section"
@@ -22,11 +23,19 @@ function isEmpty(board: Board) {
 }
 
 /** The list in its sections, top to bottom, with what has aged out one click away. */
-export function BoardView({ board }: { board: Board }) {
+export function BoardView({
+  board,
+  className,
+}: {
+  board: Board
+  className?: string
+}) {
   const [showOlder, setShowOlder] = useState(false)
 
   return (
-    <div className="flex min-h-0 flex-col gap-3 overflow-y-auto">
+    <div
+      className={cn("flex min-h-0 flex-col gap-3 overflow-y-auto", className)}
+    >
       {isEmpty(board) ? (
         <p className="text-sm text-muted-foreground">
           {intl.formatMessage({

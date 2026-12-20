@@ -55,12 +55,14 @@ export function TodoPanel({ toggle }: { toggle?: ReactNode }) {
         </div>
       </ColumnHeader>
       {open ? (
-        <div className="flex min-h-0 flex-1 flex-col gap-3 px-3 select-none">
+        // Scrolls as a whole when the column is too short for the form and the
+        // list's minimum, so a short window never squeezes the list to nothing.
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 select-none">
           <AddTodoForm />
           {board === undefined ? (
-            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full shrink-0" />
           ) : (
-            <BoardView board={board} />
+            <BoardView board={board} className="min-h-24" />
           )}
         </div>
       ) : null}

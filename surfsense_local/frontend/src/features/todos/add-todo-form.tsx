@@ -43,7 +43,7 @@ export function AddTodoForm() {
   }
 
   return (
-    <form className="flex flex-col gap-2" onSubmit={submit}>
+    <form className="flex shrink-0 flex-col gap-2" onSubmit={submit}>
       <div className="flex gap-2">
       <Input
         value={title}
